@@ -84,14 +84,32 @@ function CameraRig() {
   }, [camera, gl])
 
   const target = useMemo(() => new THREE.Vector3(0, 0.02, 0), [])
+  const up = useMemo(() => new THREE.Vector3(0, 0, -1), [])
   // Flip transition: current azimuth, start/end azimuth, start time.
   const flip = useRef({ current: 0, from: 0, to: 0, start: 0, ready: false })
 
   const aspect = size.width / Math.max(1, size.height)
   const FOV = 24
-  // The board frame (half-extent 4.95 incl. a little shadow) fills ~70% of the height in
-  // landscape and ~94% of the width in portrait, leaving the HUD corners free.
-  const need = aspect >= 1 ? 4.95 / (aspect >= 1.5 ? 0.78 : 0.72) : 4.95 / (0.94 * aspect)
+  // Layout-aware fit, so the board is never covered by the HUD:
+  //  - rail mode (landscape, width ≥ 860, height > 560): the White/Black capture cards sit in a
+  //    left rail; the board is centred and stays clear of it on both sides.
+  //  - top-row mode (portrait / narrow / short windows): the cards sit in a row under the status
+  //    chip; the board is fitted between that row and the footer and shifted down to centre it there.
+  const topRow = aspect <= 1 || size.width < 860 || size.height <= 560
+  let need: number
+  let shiftPx: number
+  if (topRow) {
+    const topReserve = size.height <= 560 ? 128 : 190
+    const bottomReserve = size.height <= 560 ? 8 : 92
+    const availH = Math.max(160, size.height - topReserve - bottomReserve)
+    need = Math.max((4.78 * size.height) / (0.96 * availH), 4.78 / (0.94 * aspect))
+    shiftPx = (topReserve - bottomReserve) / 2
+  } else {
+    const rail = 224
+    const availH = Math.max(160, size.height - 144)
+    need = Math.max((4.78 * size.height) / (0.96 * availH), (4.78 * size.height) / Math.max(1, size.width - 2 * rail))
+    shiftPx = 0
+  }
   const radius = need / Math.tan(THREE.MathUtils.degToRad(FOV) / 2)
 
   useLayoutEffect(() => {
@@ -134,8 +152,13 @@ function CameraRig() {
 
     // Tiny push-in/out mid-spin so the flip has some life.
     const r = radius * (1 + 0.035 * Math.sin(Math.PI * p))
+    up.set(-Math.sin(f.current), 0, -Math.cos(f.current))
+    // Layout shift (top-row modes) slides the look target along screen-up so the board is centred
+    // between the cards and the footer. It fades to 0 mid-spin so the board never orbits off-centre.
+    const shift = ((shiftPx * 2 * need) / Math.max(1, size.height)) * (1 - Math.sin(Math.PI * p))
+    target.set(up.x * shift, 0.02, up.z * shift)
     camera.position.set(target.x, target.y + r, target.z)
-    camera.up.set(-Math.sin(f.current), 0, -Math.cos(f.current))
+    camera.up.copy(up)
     camera.lookAt(target)
   })
 

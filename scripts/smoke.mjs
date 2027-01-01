@@ -250,21 +250,69 @@ try {
   check('PvP game starts with the full manifest', s.screen === 'game' && s.mode === 'pvp' && !!s.manifestCounts && s.manifestCounts.capture === 7, JSON.stringify(s.manifestCounts))
   check('initial state: white to move, white at bottom, 32 pieces', s.turn === 'w' && s.bottomColor === 'w' && s.board.length === 32)
   const trayStart = await page.evaluate(() => {
-    const t = document.querySelector('.tray')
-    return t
+    const cards = [...document.querySelectorAll('.cap-card')]
+    const card = (side) => document.querySelector(`.cap-card[data-side="${side}"]`)
+    return cards.length
       ? {
-          score: t.querySelector('.tray-score')?.textContent?.trim(),
-          pieces: t.querySelectorAll('.cap-piece').length,
-          visible: t.getBoundingClientRect().width > 0,
+          cards: cards.length,
+          wScore: card('w')?.querySelector('.tray-score')?.textContent?.trim(),
+          bScore: card('b')?.querySelector('.tray-score')?.textContent?.trim(),
+          pieces: document.querySelectorAll('.cap-cards .cap-piece').length,
+          visible: cards.every((c) => c.getBoundingClientRect().width > 0),
         }
       : null
   })
-  check('captured tray starts empty with material "Even"', !!trayStart && trayStart.visible && trayStart.score === 'Even' && trayStart.pieces === 0, JSON.stringify(trayStart))
+  check(
+    'White and Black capture cards start empty and Even',
+    !!trayStart && trayStart.cards === 2 && trayStart.visible && trayStart.wScore === 'Even' && trayStart.bScore === 'Even' && trayStart.pieces === 0,
+    JSON.stringify(trayStart),
+  )
+  await page
+    .waitForFunction(() => {
+      const c = window.__memeChess.camera
+      return !!c && c.topDown === true && c.progress === 1
+    }, null, { timeout: 5000 })
+    .catch(() => {})
   const camInfo = await page.evaluate(() => window.__memeChess.camera)
   check(
     'camera is a straight-down top view, white at the bottom',
     !!camInfo && camInfo.topDown === true && Math.abs(camInfo.azimuth) < 1e-6 && camInfo.progress === 1,
     JSON.stringify(camInfo),
+  )
+  // The White/Black cards and the HUD must stay clear of the board on desktop.
+  const layout = await page.evaluate(() => {
+    const p1 = window.__memeChess.project('a8')
+    const p2 = window.__memeChess.project('h1')
+    const pad = ((p2.x - p1.x) / 8) * 0.82 // square-centre box -> outer frame
+    const board = { l: p1.x - pad, r: p2.x + pad, t: p1.y - pad, b: p2.y + pad }
+    const box = (el) => {
+      if (!el) return null
+      const r = el.getBoundingClientRect()
+      return { l: r.left, t: r.top, r: r.right, b: r.bottom }
+    }
+    const hit = (a, b) => !!a && !!b && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t
+    const cards = [...document.querySelectorAll('.cap-card')].map(box)
+    const status = box(document.querySelector('.status'))
+    const foot = box(document.querySelector('.hud-foot'))
+    const menu = box(document.querySelector('.hud-row .btn-chrome'))
+    const wCard = cards.find((_, i) => i === 0)
+    const bCard = cards.find((_, i) => i === 1)
+    return {
+      cards: cards.length,
+      board: { l: Math.round(board.l), t: Math.round(board.t), r: Math.round(board.r), b: Math.round(board.b) },
+      cardsOnBoard: cards.some((c) => hit(c, board)),
+      statusOnBoard: hit(status, board),
+      footOnBoard: hit(foot, board),
+      wLeftOfBoard: !!wCard && wCard.r <= board.l,
+      bLeftOfBoard: !!bCard && bCard.r <= board.l,
+      bBelowW: !!wCard && !!bCard && bCard.t > wCard.t && (bCard.b <= board.t + 1 || bCard.r <= board.l),
+      menuClear: !!menu && !cards.some((c) => hit(c, menu)),
+    }
+  })
+  check(
+    'White and Black capture cards sit in the side rail, clear of the board and HUD (desktop)',
+    layout.cards === 2 && !layout.cardsOnBoard && !layout.statusOnBoard && !layout.footOnBoard && layout.wLeftOfBoard && layout.bLeftOfBoard && layout.bBelowW && layout.menuClear,
+    JSON.stringify(layout),
   )
   await page.screenshot({ path: 'shots/e2e-03-pvp-start.png' })
   const hudBy = page.locator('.hud .by-samar').first()
@@ -364,32 +412,38 @@ try {
   const afterClipView = await page.evaluate(() => ({ fade: window.__memeChess.pieceOpacity.d5, scale: window.__memeChess.memeScale }))
   check('piece on the square fades back to opaque after the clip ends', typeof afterClipView.fade === 'number' && afterClipView.fade >= 0.98, `opacity=${afterClipView.fade}`)
   check('meme screen is removed (scale resets) after the clip ends', afterClipView.scale === null, `scale=${afterClipView.scale}`)
-  // captured-pieces tray: White took one black pawn, so White is +1
+  // capture cards: White took one black pawn, so the White card reads +1 and the Black card −1
   const tray1 = await page.evaluate(() => {
-    const t = document.querySelector('.tray')
-    const row = (side) => t?.querySelector(`.tray-row[data-side="${side}"]`)
-    return t
+    const card = (side) => document.querySelector(`.cap-card[data-side="${side}"]`)
+    const w = card('w')
+    const b = card('b')
+    return w && b
       ? {
-          score: t.querySelector('.tray-score')?.textContent?.trim(),
-          w: row('w')?.querySelectorAll('.cap-piece').length ?? -1,
-          b: row('b')?.querySelectorAll('.cap-piece').length ?? -1,
-          wLabel: row('w')?.getAttribute('aria-label'),
-          wGlyph: row('w')?.querySelector('.cap-piece')?.textContent?.trim() ?? '',
-          wDark: !!row('w')?.querySelector('.cap-piece.cap-dark'),
-          scoreClass: t.querySelector('.tray-score')?.className,
+          wScore: w.querySelector('.tray-score')?.textContent?.trim(),
+          bScore: b.querySelector('.tray-score')?.textContent?.trim(),
+          wClass: w.querySelector('.tray-score')?.className,
+          bClass: b.querySelector('.tray-score')?.className,
+          wCount: w.querySelectorAll('.cap-piece').length,
+          bCount: b.querySelectorAll('.cap-piece').length,
+          wLabel: w.getAttribute('aria-label'),
+          wGlyph: w.querySelector('.cap-piece')?.textContent?.trim() ?? '',
+          wDark: !!w.querySelector('.cap-piece.cap-dark'),
         }
       : null
   })
   check(
-    "captured tray: White's pawn capture shows one black pawn and 'White +1'",
+    "capture: White card shows one black pawn and '+1', Black card shows '−1'",
     !!tray1 &&
-      tray1.score === 'White +1' &&
-      tray1.w === 1 &&
-      tray1.b === 0 &&
+      tray1.wScore === '+1' &&
+      tray1.bScore === '\u22121' &&
+      tray1.wCount === 1 &&
+      tray1.bCount === 0 &&
       tray1.wDark &&
       tray1.wGlyph.startsWith('♟') &&
       /1 pawn/.test(tray1.wLabel || '') &&
-      /is-white/.test(tray1.scoreClass || ''),
+      /ahead by 1/.test(tray1.wLabel || '') &&
+      /is-white/.test(tray1.wClass || '') &&
+      /is-behind/.test(tray1.bClass || ''),
     JSON.stringify(tray1),
   )
   await page.screenshot({ path: 'shots/e2e-06-after-capture.png' })
@@ -445,10 +499,14 @@ try {
   await newGame()
   await page.waitForTimeout(1100)
   const trayReset = await page.evaluate(() => {
-    const t = document.querySelector('.tray')
-    return t ? { score: t.querySelector('.tray-score')?.textContent?.trim(), pieces: t.querySelectorAll('.cap-piece').length } : null
+    const card = (side) => document.querySelector(`.cap-card[data-side="${side}"]`)
+    return {
+      wScore: card('w')?.querySelector('.tray-score')?.textContent?.trim(),
+      bScore: card('b')?.querySelector('.tray-score')?.textContent?.trim(),
+      pieces: document.querySelectorAll('.cap-cards .cap-piece').length,
+    }
   })
-  check('starting a new game clears the captured tray', !!trayReset && trayReset.score === 'Even' && trayReset.pieces === 0, JSON.stringify(trayReset))
+  check('starting a new game clears both capture cards', trayReset.wScore === 'Even' && trayReset.bScore === 'Even' && trayReset.pieces === 0, JSON.stringify(trayReset))
   for (const [from, to] of [
     ['e2', 'e4'],
     ['a7', 'a6'],
@@ -466,20 +524,28 @@ try {
   check('en passant flashes the captured pawn square d5', s.flashes.some((f) => f.square === 'd5'))
   check('en passant removes the black pawn from d5', !s.board.some((p) => p.square === 'd5'))
   const trayEp = await page.evaluate(() => {
-    const t = document.querySelector('.tray')
-    const row = (side) => t?.querySelector(`.tray-row[data-side="${side}"]`)
-    return t
+    const card = (side) => document.querySelector(`.cap-card[data-side="${side}"]`)
+    const w = card('w')
+    const b = card('b')
+    return w && b
       ? {
-          score: t.querySelector('.tray-score')?.textContent?.trim(),
-          w: row('w')?.querySelectorAll('.cap-piece').length ?? -1,
-          b: row('b')?.querySelectorAll('.cap-piece').length ?? -1,
-          wLabel: row('w')?.getAttribute('aria-label'),
+          wScore: w.querySelector('.tray-score')?.textContent?.trim(),
+          bScore: b.querySelector('.tray-score')?.textContent?.trim(),
+          wCount: w.querySelectorAll('.cap-piece').length,
+          bCount: b.querySelectorAll('.cap-piece').length,
+          wLabel: w.getAttribute('aria-label'),
         }
       : null
   })
   check(
-    "en passant adds the captured pawn to the tray ('White +1')",
-    !!trayEp && trayEp.score === 'White +1' && trayEp.w === 1 && trayEp.b === 0 && /1 pawn/.test(trayEp.wLabel || ''),
+    "en passant adds the captured pawn to the White card ('+1', Black '−1')",
+    !!trayEp &&
+      trayEp.wScore === '+1' &&
+      trayEp.bScore === '\u22121' &&
+      trayEp.wCount === 1 &&
+      trayEp.bCount === 0 &&
+      /1 pawn/.test(trayEp.wLabel || '') &&
+      /ahead by 1/.test(trayEp.wLabel || ''),
     JSON.stringify(trayEp),
   )
   const epClipId = s.activeClip?.clipId
@@ -749,25 +815,43 @@ try {
     const skip = document.querySelector('.btn-skip')?.getBoundingClientRect()
     const foot = document.querySelector('.hud-foot')?.getBoundingClientRect()
     const by = document.querySelector('.hud-foot .by-samar')?.getBoundingClientRect()
-    const tray = document.querySelector('.tray')?.getBoundingClientRect()
+    const cards = [...document.querySelectorAll('.cap-card')].map((el) => el.getBoundingClientRect())
     const w = window.innerWidth
     const h = window.innerHeight
     const inside = (r) => !r || (r.left >= -1 && r.right <= w + 1)
     const insideY = (r) => !r || (r.top >= -1 && r.bottom <= h + 1)
+    // board outer rectangle from the projected corner squares
+    const p1 = window.__memeChess.project('a8')
+    const p2 = window.__memeChess.project('h1')
+    const pad = Math.abs(p2.x - p1.x) * 0.1025
+    const board = { l: Math.min(p1.x, p2.x) - pad, r: Math.max(p1.x, p2.x) + pad, t: Math.min(p1.y, p2.y) - pad, b: Math.max(p1.y, p2.y) + pad }
+    const hit = (r) => r.left < board.r && r.right > board.l && r.top < board.b && r.bottom > board.t
     return {
       bar: inside(bar),
       status: inside(status),
       skip: inside(skip),
       foot: inside(foot) && insideY(foot),
       by: inside(by) && insideY(by),
-      tray: inside(tray) && insideY(tray),
+      cards: cards.length === 2 && cards.every((r) => inside(r) && insideY(r)),
+      cardsOnBoard: cards.some(hit),
+      statusOnBoard: !!status && hit(status),
+      footOnBoard: !!foot && hit(foot),
       scrollW: document.documentElement.scrollWidth,
       w,
     }
   })
   check(
-    'mobile HUD stays inside the viewport (incl. footer, byline + captured tray)',
-    hudOverflow.bar && hudOverflow.status && hudOverflow.skip && hudOverflow.foot && hudOverflow.by && hudOverflow.tray && hudOverflow.scrollW <= hudOverflow.w + 1,
+    'mobile HUD (footer, byline, White/Black cards) stays in viewport and clear of the board',
+    hudOverflow.bar &&
+      hudOverflow.status &&
+      hudOverflow.skip &&
+      hudOverflow.foot &&
+      hudOverflow.by &&
+      hudOverflow.cards &&
+      !hudOverflow.cardsOnBoard &&
+      !hudOverflow.statusOnBoard &&
+      !hudOverflow.footOnBoard &&
+      hudOverflow.scrollW <= hudOverflow.w + 1,
     JSON.stringify(hudOverflow),
   )
   check('mobile page produced no runtime errors', mobileErrors.length === 0, mobileErrors.join(' | '))

@@ -9,7 +9,7 @@ import { DECK_COLORS } from '../memes/manifest'
 import { getSources, getVideo, getVideoTexture, invalidatePrime } from '../memes/videoPool'
 import { squareToPosition } from './coords'
 
-/** While a clip plays, the screen on the square is drawn 20% larger than the tile. */
+/** While a clip plays, the display is drawn 20% larger than the tile. */
 export const MEME_SCALE = 1.2
 
 /**
@@ -162,19 +162,20 @@ export function MemeScreen() {
 
   return (
     <group ref={groupRef} position={[x, 0.081, z]} rotation={[0, rotY, 0]}>
-      {/* Bezel */}
+      {/* Bezel (1.09 at rest → 1.31 once popped to 120%) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
-        <planeGeometry args={[0.995, 0.995]} />
+        <planeGeometry args={[1.09, 1.09]} />
         <meshBasicMaterial color="#140d09" toneMapped={false} />
       </mesh>
       {/* Inner rim highlight */}
       <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}>
-        <planeGeometry args={[0.955, 0.955]} />
+        <planeGeometry args={[1.05, 1.05]} />
         <meshBasicMaterial color={DECK_COLORS[active.deck]} toneMapped={false} />
       </mesh>
-      {/* Screen: video or caption card */}
+      {/* Screen: video or caption card — exactly one tile at rest, so at MEME_SCALE (1.2) the
+          clip itself fills 120% of the square (20% bigger than the tile while the meme plays). */}
       <mesh position={[0, 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={6}>
-        <planeGeometry args={[0.9, 0.9]} />
+        <planeGeometry args={[1, 1]} />
         {showVideo && texture ? (
           <meshBasicMaterial map={texture} toneMapped={false} />
         ) : (

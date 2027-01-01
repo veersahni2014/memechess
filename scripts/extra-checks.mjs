@@ -93,24 +93,36 @@ await page.waitForTimeout(500)
 s = await st()
 let v = await video()
 check('capture while muted: clip runs silently and no flip is queued', s.activeClip?.deck === 'capture' && s.bottomColor === 'w' && s.pendingBottom === null && v.muted === true && !v.paused, JSON.stringify({ clip: s.activeClip, v, bottom: s.bottomColor }))
-// captured tray: Black just took a white pawn, so the tray reads "Black +1" with one light piece
+// capture cards: Black just took a white pawn → Black card "+1", White card "−1"
 const trayBlack = await page.evaluate(() => {
-  const t = document.querySelector('.tray')
-  const row = (side) => t?.querySelector(`.tray-row[data-side="${side}"]`)
-  return t
+  const card = (side) => document.querySelector(`.cap-card[data-side="${side}"]`)
+  const w = card('w')
+  const b = card('b')
+  return w && b
     ? {
-        score: t.querySelector('.tray-score')?.textContent?.trim(),
-        w: row('w')?.querySelectorAll('.cap-piece').length ?? -1,
-        b: row('b')?.querySelectorAll('.cap-piece').length ?? -1,
-        bLabel: row('b')?.getAttribute('aria-label'),
-        light: !!row('b')?.querySelector('.cap-piece.cap-light'),
-        blackChip: /is-black/.test(t.querySelector('.tray-score')?.className || ''),
+        wScore: w.querySelector('.tray-score')?.textContent?.trim(),
+        bScore: b.querySelector('.tray-score')?.textContent?.trim(),
+        wCount: w.querySelectorAll('.cap-piece').length,
+        bCount: b.querySelectorAll('.cap-piece').length,
+        bLabel: b.getAttribute('aria-label'),
+        bClass: b.querySelector('.tray-score')?.className,
+        wClass: w.querySelector('.tray-score')?.className,
+        light: !!b.querySelector('.cap-piece.cap-light'),
       }
     : null
 })
 check(
-  "Black's capture shows the taken white pawn and 'Black +1' in the tray",
-  !!trayBlack && trayBlack.score === 'Black +1' && trayBlack.w === 0 && trayBlack.b === 1 && trayBlack.light && trayBlack.blackChip && /1 pawn/.test(trayBlack.bLabel || ''),
+  "Black's capture shows a white pawn on the Black card with '+1' (White card '−1')",
+  !!trayBlack &&
+    trayBlack.bScore === '+1' &&
+    trayBlack.wScore === '\u22121' &&
+    trayBlack.wCount === 0 &&
+    trayBlack.bCount === 1 &&
+    trayBlack.light &&
+    /is-black/.test(trayBlack.bClass || '') &&
+    /is-behind/.test(trayBlack.wClass || '') &&
+    /1 pawn/.test(trayBlack.bLabel || '') &&
+    /ahead by 1/.test(trayBlack.bLabel || ''),
   JSON.stringify(trayBlack),
 )
 // unmute in game while the clip is playing

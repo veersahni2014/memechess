@@ -883,40 +883,22 @@ code {
   text-align: center;
 }
 
-/* Captured-pieces tray + material score */
-.tray {
+/* Captured pieces + material score: one card for White, one for Black */
+.cap-cards {
   position: absolute;
   left: 0;
   top: 78px;
-  width: 218px;
+  width: 204px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 10px 12px 11px;
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  border-radius: 16px;
-  box-shadow: 4px 4px 0 var(--ink);
-  color: var(--ink);
-  transform: rotate(-0.7deg);
-  animation: tray-in 0.42s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+  gap: 9px;
+  animation: card-in 0.42s cubic-bezier(0.2, 1.35, 0.4, 1) both;
 }
 
-@keyframes tray-in {
+@keyframes card-in {
   from {
     opacity: 0;
-    transform: translateY(-8px) rotate(-4deg) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) rotate(-0.7deg) scale(1);
-  }
-}
-
-@keyframes tray-in-sm {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.94);
+    transform: translateY(-8px) scale(0.94);
   }
   to {
     opacity: 1;
@@ -924,16 +906,36 @@ code {
   }
 }
 
-.tray-head {
+.cap-card {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 9px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  color: var(--ink);
 }
 
-.tray-title {
+.cap-card--white {
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: rotate(-0.8deg);
+}
+
+.cap-card--black {
+  box-shadow: 4px 4px 0 var(--pink);
+  transform: rotate(0.7deg);
+}
+
+.cap-card-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cap-card-name {
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   line-height: 1;
@@ -941,10 +943,11 @@ code {
 }
 
 .tray-score {
+  margin-left: auto;
   font-family: var(--font-body);
   font-weight: 800;
   font-size: 11px;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 3px 8px 2px;
   border-radius: 99px;
@@ -968,19 +971,11 @@ code {
   box-shadow: 2px 2px 0 var(--pink);
 }
 
+.tray-score.is-behind,
 .tray-score.is-even {
   background: var(--cream);
   color: var(--ink-soft);
   box-shadow: none;
-}
-
-.tray-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 28px;
-  padding-top: 7px;
-  border-top: 2px dashed rgba(27, 16, 10, 0.16);
 }
 
 .tray-side {
@@ -1042,31 +1037,40 @@ code {
   line-height: 1;
 }
 
-/* Narrower screens: the tray becomes a slim bar in the HUD flow, right under the status chip. */
-@media (max-width: 1180px) {
-  .tray {
+/* Portrait, narrow or short windows: two cards side by side under the status chip (never over the board). */
+@media (max-aspect-ratio: 1/1), (max-width: 859px), (max-height: 560px) {
+  .cap-cards {
     position: static;
     align-self: center;
+    width: min(100%, 400px);
+    max-width: 400px;
     flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 4px 10px;
-    width: auto;
-    max-width: 100%;
-    padding: 6px 12px 5px;
-    border-radius: 14px;
-    transform: none;
-    box-shadow: 3px 3px 0 var(--ink);
-    animation: tray-in-sm 0.35s cubic-bezier(0.2, 1.3, 0.4, 1) both;
-  }
-
-  .tray-head {
+    align-items: stretch;
     gap: 8px;
+    animation: none;
   }
 
-  .tray-title {
-    font-size: 13px;
+  .cap-card {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 4px;
+    padding: 6px 9px 7px;
+    border-width: 2.5px;
+    border-radius: 12px;
+    box-shadow: 3px 3px 0 var(--ink);
+    transform: none;
+  }
+
+  .cap-card--black {
+    box-shadow: 3px 3px 0 var(--pink);
+  }
+
+  .cap-card-head {
+    gap: 6px;
+  }
+
+  .cap-card-name {
+    font-size: 12px;
   }
 
   .tray-score {
@@ -1075,13 +1079,8 @@ code {
     box-shadow: 1.5px 1.5px 0 var(--ink);
   }
 
-  .tray-row {
-    min-height: 22px;
-    padding-top: 0;
-    padding-left: 10px;
-    gap: 6px;
-    border-top: none;
-    border-left: 2px dashed rgba(27, 16, 10, 0.18);
+  .tray-score.is-black {
+    box-shadow: 1.5px 1.5px 0 var(--pink);
   }
 
   .tray-side {
@@ -1092,11 +1091,11 @@ code {
   }
 
   .tray-pieces {
-    min-height: 20px;
+    min-height: 22px;
   }
 
   .cap-piece {
-    font-size: 19px;
+    font-size: 20px;
   }
 }
 
@@ -1751,54 +1750,47 @@ code {
     padding: 5px 11px;
   }
 
-  /* Phones in portrait: back to the stacked card under the status chip. */
-  .tray {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 5px;
-    width: min(300px, 100%);
-    padding: 7px 10px 8px;
-    border-width: 2.5px;
+  /* Phones in portrait: tighter White/Black cards under the status chip. */
+  .cap-cards {
+    width: 100%;
+    max-width: 370px;
+    gap: 7px;
+  }
+
+  .cap-card {
+    padding: 5px 8px 6px;
+    gap: 3px;
     box-shadow: 2.5px 2.5px 0 var(--ink);
   }
 
-  .tray-head {
-    justify-content: space-between;
+  .cap-card--black {
+    box-shadow: 2.5px 2.5px 0 var(--pink);
   }
 
-  .tray-title {
-    font-size: 13px;
+  .cap-card-name {
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
   }
 
   .tray-score {
-    font-size: 11px;
-    padding: 3px 8px 2px;
-    box-shadow: 2px 2px 0 var(--ink);
+    font-size: 9.5px;
+    padding: 2px 6px 1px;
+    border-width: 1.5px;
+    box-shadow: none;
   }
 
-  .tray-row {
-    border-top: 2px dashed rgba(27, 16, 10, 0.16);
-    border-left: none;
-    padding-top: 4px;
-    padding-left: 0;
-    gap: 8px;
-    min-height: 22px;
+  .tray-side {
+    width: 19px;
+    height: 19px;
+    font-size: 10px;
   }
 
   .tray-pieces {
     min-height: 20px;
   }
 
-  .tray-side {
-    width: 21px;
-    height: 21px;
-    font-size: 11px;
-  }
-
   .cap-piece {
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .credit-item {
@@ -1820,30 +1812,49 @@ code {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
   }
 
-  /* Short landscape (phone on its side): compact tray pinned under the Menu button. */
-  .tray {
+  /* Keep the top row floating (like desktop) so the status + capture cards take as little
+     vertical space as possible on a short landscape screen. */
+  .hud-row {
     position: absolute;
-    left: 0;
-    top: 50px;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    justify-content: flex-start;
-    width: 172px;
-    gap: 3px;
-    padding: 6px 9px 7px;
   }
 
-  .tray-head {
-    justify-content: space-between;
+  .status {
+    margin-top: 0;
   }
 
-  .tray-row {
-    border-top: 2px dashed rgba(27, 16, 10, 0.16);
-    border-left: none;
-    padding-top: 4px;
-    padding-left: 0;
-    min-height: 20px;
+  /* Short landscape (phone on its side): slim White/Black cards under the status chip. */
+  .cap-cards {
+    width: min(100%, 320px);
+    gap: 6px;
+  }
+
+  .cap-card {
+    padding: 4px 8px 5px;
+    gap: 2px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .cap-card--black {
+    box-shadow: 2px 2px 0 var(--pink);
+  }
+
+  .cap-card-name {
+    font-size: 11px;
+  }
+
+  .tray-score {
+    font-size: 9px;
+    padding: 1px 6px 0;
+  }
+
+  .tray-side {
+    width: 17px;
+    height: 17px;
+    font-size: 9px;
+  }
+
+  .tray-pieces {
+    min-height: 17px;
   }
 
   .cap-piece {
@@ -1859,7 +1870,7 @@ code {
   .by-samar,
   .by-samar-name,
   .by-samar-star,
-  .tray {
+  .cap-cards {
     animation: none;
   }
 }
