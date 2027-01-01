@@ -1,5 +1,5 @@
-import type { Chess, Move, Square } from 'chess.js'
-import type { Deck } from './types'
+import type { Chess, Move, PieceSymbol, Square } from 'chess.js'
+import type { Color, Deck } from './types'
 
 export interface MoveEvent {
   /** Null means "quiet move — no meme". */
@@ -18,6 +18,19 @@ export function findKing(game: Chess, color: 'w' | 'b'): Square | null {
     }
   }
   return null
+}
+
+/**
+ * Pieces each side has captured so far, read from the move history.
+ * `w` holds the black pieces White took; `b` holds the white pieces Black took.
+ * Derived from history so en passant and promotion captures are counted exactly.
+ */
+export function tallyCaptures(game: Chess): Record<Color, PieceSymbol[]> {
+  const out: Record<Color, PieceSymbol[]> = { w: [], b: [] }
+  for (const m of game.history({ verbose: true })) {
+    if (m.captured) out[m.color].push(m.captured as PieceSymbol)
+  }
+  return out
 }
 
 /**

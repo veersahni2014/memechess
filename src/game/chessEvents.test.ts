@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
-import { classifyMove, findKing } from './chessEvents'
+import { classifyMove, findKing, tallyCaptures } from './chessEvents'
 
 function play(moves: string[]) {
   const game = new Chess()
@@ -110,5 +110,33 @@ describe('classifyMove', () => {
     const game = new Chess()
     expect(findKing(game, 'w')).toBe('e1')
     expect(findKing(game, 'b')).toBe('e8')
+  })
+})
+
+describe('tallyCaptures', () => {
+  it('lists what each side has captured, in capture order', () => {
+    // 1.e4 d5 2.exd5 Qxd5 3.Nc3 Qxa2
+    const { game } = play(['e4', 'd5', 'exd5', 'Qxd5', 'Nc3', 'Qxa2'])
+    expect(tallyCaptures(game)).toEqual({ w: ['p'], b: ['p', 'p'] })
+  })
+
+  it('starting position has no captures; quiet moves add none', () => {
+    expect(tallyCaptures(new Chess())).toEqual({ w: [], b: [] })
+    expect(tallyCaptures(play(['e4', 'e5', 'Nf3', 'Nc6']).game)).toEqual({ w: [], b: [] })
+  })
+
+  it('counts en passant as a pawn capture', () => {
+    const { game } = play(['e4', 'a6', 'e5', 'd5', 'exd6'])
+    expect(tallyCaptures(game)).toEqual({ w: ['p'], b: [] })
+  })
+
+  it('counts a capture made by a promoting pawn and ignores quiet promotions', () => {
+    const promo = new Chess('1n2k3/P7/8/8/8/8/8/4K3 w - - 0 1')
+    promo.move({ from: 'a7', to: 'b8', promotion: 'q' })
+    expect(tallyCaptures(promo)).toEqual({ w: ['n'], b: [] })
+
+    const quiet = new Chess('4k3/P7/8/8/8/8/8/4K3 w - - 0 1')
+    quiet.move({ from: 'a7', to: 'a8', promotion: 'q' })
+    expect(tallyCaptures(quiet)).toEqual({ w: [], b: [] })
   })
 })

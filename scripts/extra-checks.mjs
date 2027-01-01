@@ -93,6 +93,26 @@ await page.waitForTimeout(500)
 s = await st()
 let v = await video()
 check('capture while muted: clip runs silently and no flip is queued', s.activeClip?.deck === 'capture' && s.bottomColor === 'w' && s.pendingBottom === null && v.muted === true && !v.paused, JSON.stringify({ clip: s.activeClip, v, bottom: s.bottomColor }))
+// captured tray: Black just took a white pawn, so the tray reads "Black +1" with one light piece
+const trayBlack = await page.evaluate(() => {
+  const t = document.querySelector('.tray')
+  const row = (side) => t?.querySelector(`.tray-row[data-side="${side}"]`)
+  return t
+    ? {
+        score: t.querySelector('.tray-score')?.textContent?.trim(),
+        w: row('w')?.querySelectorAll('.cap-piece').length ?? -1,
+        b: row('b')?.querySelectorAll('.cap-piece').length ?? -1,
+        bLabel: row('b')?.getAttribute('aria-label'),
+        light: !!row('b')?.querySelector('.cap-piece.cap-light'),
+        blackChip: /is-black/.test(t.querySelector('.tray-score')?.className || ''),
+      }
+    : null
+})
+check(
+  "Black's capture shows the taken white pawn and 'Black +1' in the tray",
+  !!trayBlack && trayBlack.score === 'Black +1' && trayBlack.w === 0 && trayBlack.b === 1 && trayBlack.light && trayBlack.blackChip && /1 pawn/.test(trayBlack.bLabel || ''),
+  JSON.stringify(trayBlack),
+)
 // unmute in game while the clip is playing
 await page.getByRole('button', { name: /Unmute sound/i }).click()
 await page.waitForTimeout(200)

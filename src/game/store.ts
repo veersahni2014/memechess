@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { Chess, type Move } from 'chess.js'
-import { classifyMove, findKing } from './chessEvents'
+import { classifyMove, findKing, tallyCaptures } from './chessEvents'
 import { botEngine, type EngineMove } from './engine'
 import type {
   ActiveClip,
@@ -51,6 +51,8 @@ export interface GameStore {
   turn: Color
   inCheck: boolean
   checkSquare: Square | null
+  /** Captured pieces per side: `w` = black pieces White has taken, `b` = white pieces Black has taken. */
+  captured: Record<Color, PieceSymbol[]>
 
   // Interaction
   selected: Square | null
@@ -196,6 +198,7 @@ export const useGame = create<GameStore>((set, get) => ({
   turn: 'w',
   inCheck: false,
   checkSquare: null,
+  captured: { w: [], b: [] },
 
   selected: null,
   legalTargets: [],
@@ -237,6 +240,7 @@ export const useGame = create<GameStore>((set, get) => ({
       turn: 'w',
       inCheck: false,
       checkSquare: null,
+      captured: { w: [], b: [] },
       selected: null,
       legalTargets: [],
       lastMove: null,
@@ -289,6 +293,7 @@ export const useGame = create<GameStore>((set, get) => ({
       showResult: false,
       pendingBottom: null,
       result: null,
+      captured: { w: [], b: [] },
     })
   },
 
@@ -638,6 +643,7 @@ function applyMove(from: Square, to: Square, promotion?: PromotionPiece): void {
     turn: nextTurn,
     inCheck,
     checkSquare,
+    captured: tallyCaptures(chess),
     selected: null,
     legalTargets: [],
     lastMove: { from, to },

@@ -249,6 +249,17 @@ try {
   let s = await getState()
   check('PvP game starts with the full manifest', s.screen === 'game' && s.mode === 'pvp' && !!s.manifestCounts && s.manifestCounts.capture === 7, JSON.stringify(s.manifestCounts))
   check('initial state: white to move, white at bottom, 32 pieces', s.turn === 'w' && s.bottomColor === 'w' && s.board.length === 32)
+  const trayStart = await page.evaluate(() => {
+    const t = document.querySelector('.tray')
+    return t
+      ? {
+          score: t.querySelector('.tray-score')?.textContent?.trim(),
+          pieces: t.querySelectorAll('.cap-piece').length,
+          visible: t.getBoundingClientRect().width > 0,
+        }
+      : null
+  })
+  check('captured tray starts empty with material "Even"', !!trayStart && trayStart.visible && trayStart.score === 'Even' && trayStart.pieces === 0, JSON.stringify(trayStart))
   await page.screenshot({ path: 'shots/e2e-03-pvp-start.png' })
   const hudBy = page.locator('.hud .by-samar').first()
   const hudByInfo = (await hudBy.count())
@@ -347,6 +358,34 @@ try {
   const afterClipView = await page.evaluate(() => ({ fade: window.__memeChess.pieceOpacity.d5, scale: window.__memeChess.memeScale }))
   check('piece on the square fades back to opaque after the clip ends', typeof afterClipView.fade === 'number' && afterClipView.fade >= 0.98, `opacity=${afterClipView.fade}`)
   check('meme screen is removed (scale resets) after the clip ends', afterClipView.scale === null, `scale=${afterClipView.scale}`)
+  // captured-pieces tray: White took one black pawn, so White is +1
+  const tray1 = await page.evaluate(() => {
+    const t = document.querySelector('.tray')
+    const row = (side) => t?.querySelector(`.tray-row[data-side="${side}"]`)
+    return t
+      ? {
+          score: t.querySelector('.tray-score')?.textContent?.trim(),
+          w: row('w')?.querySelectorAll('.cap-piece').length ?? -1,
+          b: row('b')?.querySelectorAll('.cap-piece').length ?? -1,
+          wLabel: row('w')?.getAttribute('aria-label'),
+          wGlyph: row('w')?.querySelector('.cap-piece')?.textContent?.trim() ?? '',
+          wDark: !!row('w')?.querySelector('.cap-piece.cap-dark'),
+          scoreClass: t.querySelector('.tray-score')?.className,
+        }
+      : null
+  })
+  check(
+    "captured tray: White's pawn capture shows one black pawn and 'White +1'",
+    !!tray1 &&
+      tray1.score === 'White +1' &&
+      tray1.w === 1 &&
+      tray1.b === 0 &&
+      tray1.wDark &&
+      tray1.wGlyph.startsWith('♟') &&
+      /1 pawn/.test(tray1.wLabel || '') &&
+      /is-white/.test(tray1.scoreClass || ''),
+    JSON.stringify(tray1),
+  )
   await page.screenshot({ path: 'shots/e2e-06-after-capture.png' })
 
   // ------------------------------------------------------------------ 2. castling, rook flash, mute toggle during a clip
@@ -399,6 +438,11 @@ try {
   // ------------------------------------------------------------------ 3. en passant
   await newGame()
   await page.waitForTimeout(1100)
+  const trayReset = await page.evaluate(() => {
+    const t = document.querySelector('.tray')
+    return t ? { score: t.querySelector('.tray-score')?.textContent?.trim(), pieces: t.querySelectorAll('.cap-piece').length } : null
+  })
+  check('starting a new game clears the captured tray', !!trayReset && trayReset.score === 'Even' && trayReset.pieces === 0, JSON.stringify(trayReset))
   for (const [from, to] of [
     ['e2', 'e4'],
     ['a7', 'a6'],
@@ -415,6 +459,23 @@ try {
   check('en passant triggers the enPassant deck on d6', s.activeClip?.deck === 'enPassant' && s.activeClip?.square === 'd6' && !!s.activeClip?.clipId, JSON.stringify(s.activeClip))
   check('en passant flashes the captured pawn square d5', s.flashes.some((f) => f.square === 'd5'))
   check('en passant removes the black pawn from d5', !s.board.some((p) => p.square === 'd5'))
+  const trayEp = await page.evaluate(() => {
+    const t = document.querySelector('.tray')
+    const row = (side) => t?.querySelector(`.tray-row[data-side="${side}"]`)
+    return t
+      ? {
+          score: t.querySelector('.tray-score')?.textContent?.trim(),
+          w: row('w')?.querySelectorAll('.cap-piece').length ?? -1,
+          b: row('b')?.querySelectorAll('.cap-piece').length ?? -1,
+          wLabel: row('w')?.getAttribute('aria-label'),
+        }
+      : null
+  })
+  check(
+    "en passant adds the captured pawn to the tray ('White +1')",
+    !!trayEp && trayEp.score === 'White +1' && trayEp.w === 1 && trayEp.b === 0 && /1 pawn/.test(trayEp.wLabel || ''),
+    JSON.stringify(trayEp),
+  )
   const epClipId = s.activeClip?.clipId
   await waitVideoPlaying(epClipId).catch(() => {})
   await shot('shots/e2e-08-enpassant-clip.png')
@@ -682,6 +743,7 @@ try {
     const skip = document.querySelector('.btn-skip')?.getBoundingClientRect()
     const foot = document.querySelector('.hud-foot')?.getBoundingClientRect()
     const by = document.querySelector('.hud-foot .by-samar')?.getBoundingClientRect()
+    const tray = document.querySelector('.tray')?.getBoundingClientRect()
     const w = window.innerWidth
     const h = window.innerHeight
     const inside = (r) => !r || (r.left >= -1 && r.right <= w + 1)
@@ -692,13 +754,14 @@ try {
       skip: inside(skip),
       foot: inside(foot) && insideY(foot),
       by: inside(by) && insideY(by),
+      tray: inside(tray) && insideY(tray),
       scrollW: document.documentElement.scrollWidth,
       w,
     }
   })
   check(
-    'mobile HUD stays inside the viewport (incl. footer + byline)',
-    hudOverflow.bar && hudOverflow.status && hudOverflow.skip && hudOverflow.foot && hudOverflow.by && hudOverflow.scrollW <= hudOverflow.w + 1,
+    'mobile HUD stays inside the viewport (incl. footer, byline + captured tray)',
+    hudOverflow.bar && hudOverflow.status && hudOverflow.skip && hudOverflow.foot && hudOverflow.by && hudOverflow.tray && hudOverflow.scrollW <= hudOverflow.w + 1,
     JSON.stringify(hudOverflow),
   )
   check('mobile page produced no runtime errors', mobileErrors.length === 0, mobileErrors.join(' | '))

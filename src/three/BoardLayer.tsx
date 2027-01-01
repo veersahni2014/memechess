@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useGame } from '../game/store'
+import { bridge } from '../game/testBridge'
 import type { Square } from '../game/types'
+import { makeGlyphTexture, makeWoodTexture } from './boardTextures'
 import { FILES, pointToSquare, squareToPosition } from './coords'
 
 const POP_YELLOW = '#ffd23f'
@@ -86,21 +88,36 @@ function SquareFrame({
 }
 
 function BoardTiles() {
-  const mats = useMemo(() => {
-    const std = (color: string, roughness: number, metalness = 0.02) =>
-      new THREE.MeshStandardMaterial({ color, roughness, metalness })
+  // Procedural wood textures + materials for tiles, frame and the engraved rank/file labels.
+  const assets = useMemo(() => {
+    const lightA = makeWoodTexture({ base: '#e4c28f', light: '#f8e3bf', dark: '#c39a66', seed: 11, lines: 34 })
+    const lightB = makeWoodTexture({ base: '#dcb884', light: '#f2dcb4', dark: '#b88c58', seed: 29, lines: 30 })
+    const darkA = makeWoodTexture({ base: '#9a6640', light: '#bc8455', dark: '#6a4023', seed: 23, lines: 38 })
+    const darkB = makeWoodTexture({ base: '#90603c', light: '#b07b4e', dark: '#5d3920', seed: 41, lines: 34 })
+    const frame = makeWoodTexture({ base: '#432616', light: '#6f4627', dark: '#22120a', seed: 53, lines: 46, grain: 1.4 })
+    frame.repeat.set(2, 1)
+    const textures = [lightA, lightB, darkA, darkB, frame]
+    const std = (opts: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(opts)
     return {
-      lightA: std('#e5c592', 0.62),
-      lightB: std('#dbb987', 0.66),
-      darkA: std('#9a6740', 0.6),
-      darkB: std('#8d5c38', 0.64),
-      frame: std('#3f2516', 0.5, 0.04),
-      frameDark: std('#21120b', 0.7),
-      gold: std('#c8953f', 0.3, 0.75),
-      slab: std('#1c0f09', 0.85),
-      table: std('#20120c', 0.93),
+      textures,
+      lightA: std({ map: lightA, roughness: 0.56, metalness: 0.02 }),
+      lightB: std({ map: lightB, color: '#f7efe3', roughness: 0.6, metalness: 0.02 }),
+      darkA: std({ map: darkA, roughness: 0.54, metalness: 0.03 }),
+      darkB: std({ map: darkB, color: '#f3e9de', roughness: 0.58, metalness: 0.03 }),
+      frame: std({ map: frame, roughness: 0.48, metalness: 0.05 }),
+      frameDark: std({ color: '#21120b', roughness: 0.7 }),
+      gold: std({ color: '#c8953f', roughness: 0.3, metalness: 0.75 }),
+      slab: std({ color: '#1c0f09', roughness: 0.85 }),
+      table: std({ color: '#20120c', roughness: 0.93 }),
     }
   }, [])
+
+  useEffect(
+    () => () => {
+      for (const t of assets.textures) t.dispose()
+    },
+    [assets],
+  )
 
   const tiles = useMemo(() => {
     const list: { sq: Square; x: number; z: number; light: boolean; variant: boolean }[] = []
@@ -132,15 +149,15 @@ function BoardTiles() {
   return (
     <group>
       {/* Table */}
-      <mesh position={[0, -0.47, 0]} receiveShadow material={mats.table}>
+      <mesh position={[0, -0.47, 0]} receiveShadow material={assets.table}>
         <cylinderGeometry args={[17, 17, 0.5, 72]} />
       </mesh>
       {/* Dark plinth under the frame */}
-      <mesh position={[0, -0.27, 0]} receiveShadow material={mats.frameDark}>
+      <mesh position={[0, -0.27, 0]} receiveShadow material={assets.frameDark}>
         <boxGeometry args={[9.86, 0.24, 9.86]} />
       </mesh>
       {/* Slab visible through hairline gaps between tiles */}
-      <mesh position={[0, -0.07, 0]} receiveShadow material={mats.slab}>
+      <mesh position={[0, -0.07, 0]} receiveShadow material={assets.slab}>
         <boxGeometry args={[8.3, 0.1, 8.3]} />
       </mesh>
       {tiles.map((t) => (
@@ -148,37 +165,117 @@ function BoardTiles() {
           key={t.sq}
           position={[t.x, -0.06, t.z]}
           receiveShadow
-          material={t.light ? (t.variant ? mats.lightA : mats.lightB) : t.variant ? mats.darkA : mats.darkB}
+          material={t.light ? (t.variant ? assets.lightA : assets.lightB) : t.variant ? assets.darkA : assets.darkB}
         >
           <boxGeometry args={[0.985, 0.12, 0.985]} />
         </mesh>
       ))}
       {/* Wooden frame */}
-      <mesh position={[0, -0.055, -center]} material={mats.frame} castShadow receiveShadow>
+      <mesh position={[0, -0.055, -center]} material={assets.frame} castShadow receiveShadow>
         <boxGeometry args={[frameLen, 0.26, thickness]} />
       </mesh>
-      <mesh position={[0, -0.055, center]} material={mats.frame} castShadow receiveShadow>
+      <mesh position={[0, -0.055, center]} material={assets.frame} castShadow receiveShadow>
         <boxGeometry args={[frameLen, 0.26, thickness]} />
       </mesh>
-      <mesh position={[-center, -0.055, 0]} material={mats.frame} castShadow receiveShadow>
+      <mesh position={[-center, -0.055, 0]} material={assets.frame} castShadow receiveShadow>
         <boxGeometry args={[thickness, 0.26, sideLen]} />
       </mesh>
-      <mesh position={[center, -0.055, 0]} material={mats.frame} castShadow receiveShadow>
+      <mesh position={[center, -0.055, 0]} material={assets.frame} castShadow receiveShadow>
         <boxGeometry args={[thickness, 0.26, sideLen]} />
       </mesh>
       {/* Brass inlay around the playing area */}
-      <mesh position={[0, 0.062, -trimPos]} material={mats.gold}>
+      <mesh position={[0, 0.062, -trimPos]} material={assets.gold}>
         <boxGeometry args={[trimPos * 2 + trimW, 0.036, trimW]} />
       </mesh>
-      <mesh position={[0, 0.062, trimPos]} material={mats.gold}>
+      <mesh position={[0, 0.062, trimPos]} material={assets.gold}>
         <boxGeometry args={[trimPos * 2 + trimW, 0.036, trimW]} />
       </mesh>
-      <mesh position={[-trimPos, 0.062, 0]} material={mats.gold}>
+      <mesh position={[-trimPos, 0.062, 0]} material={assets.gold}>
         <boxGeometry args={[trimW, 0.036, trimPos * 2 - trimW]} />
       </mesh>
-      <mesh position={[trimPos, 0.062, 0]} material={mats.gold}>
+      <mesh position={[trimPos, 0.062, 0]} material={assets.gold}>
         <boxGeometry args={[trimW, 0.036, trimPos * 2 - trimW]} />
       </mesh>
+    </group>
+  )
+}
+
+const CHARS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', '1', '2', '3', '4', '5', '6', '7', '8']
+
+/**
+ * Rank & file coordinates printed in the corner of the edge squares (like a real tournament
+ * board): files along the bottom row, ranks along the left column, always oriented for the
+ * player at the bottom. Hidden while the camera swings to the other side.
+ */
+function Coords() {
+  const bottomColor = useGame((s) => s.bottomColor)
+  const group = useRef<THREE.Group>(null)
+
+  const glyphs = useMemo(() => {
+    const ink: Record<string, THREE.Texture> = {}
+    const cream: Record<string, THREE.Texture> = {}
+    for (const ch of CHARS) {
+      ink[ch] = makeGlyphTexture(ch, '#3b2213', 'rgba(255, 243, 220, 0.35)')
+      cream[ch] = makeGlyphTexture(ch, '#fff3dc', 'rgba(18, 9, 4, 0.6)')
+    }
+    return { ink, cream }
+  }, [])
+
+  useEffect(
+    () => () => {
+      for (const t of [...Object.values(glyphs.ink), ...Object.values(glyphs.cream)]) t.dispose()
+    },
+    [glyphs],
+  )
+
+  useFrame(() => {
+    const g = group.current
+    if (!g) return
+    const cam = bridge.camera
+    // During the 180° auto-flip the labels would sit on the wrong edges — hide them until it lands.
+    g.visible = !cam || cam.progress >= 1
+  })
+
+  const white = bottomColor === 'w'
+  const items: { key: string; ch: string; x: number; z: number; light: boolean }[] = []
+  const rank = white ? 1 : 8
+  const rowZ = 8 - rank - 3.5
+  for (let col = 0; col < 8; col++) {
+    items.push({
+      key: `f-${FILES[col]}`,
+      ch: FILES[col],
+      x: col - 3.5 + (white ? 0.335 : -0.335),
+      z: rowZ + (white ? 0.335 : -0.335),
+      light: (col + rank) % 2 === 0,
+    })
+  }
+  const fileCol = white ? 0 : 7
+  for (let r = 1; r <= 8; r++) {
+    items.push({
+      key: `r-${r}`,
+      ch: String(r),
+      x: fileCol - 3.5 + (white ? -0.335 : 0.335),
+      z: 8 - r - 3.5 + (white ? -0.335 : 0.335),
+      light: (fileCol + r) % 2 === 0,
+    })
+  }
+
+  return (
+    <group ref={group}>
+      {items.map((it) => (
+        <group key={it.key} position={[it.x, 0.0045, it.z]} rotation={[0, white ? 0 : Math.PI, 0]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+            <planeGeometry args={[0.31, 0.31]} />
+            <meshBasicMaterial
+              map={it.light ? glyphs.ink[it.ch] : glyphs.cream[it.ch]}
+              transparent
+              opacity={0.9}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+        </group>
+      ))}
     </group>
   )
 }
@@ -271,6 +368,7 @@ export function BoardLayer() {
   return (
     <group>
       <BoardTiles />
+      <Coords />
       <Highlights hover={hover} />
       {/* Invisible tap / click catcher covering the playing area */}
       <mesh

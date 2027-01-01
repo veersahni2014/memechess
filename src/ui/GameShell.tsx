@@ -4,6 +4,7 @@ import type { Color } from '../game/types'
 import { unlockAudio } from '../audio/unlock'
 import * as sfx from '../audio/sfx'
 import { BySamar } from './BySamar'
+import { CapturedTray } from './CapturedTray'
 import { GameOverModal } from './GameOverModal'
 import { PromotionPicker } from './PromotionPicker'
 
@@ -124,6 +125,8 @@ export function GameShell() {
           </div>
           <div className="status-sub">{sub}</div>
         </div>
+
+        <CapturedTray />
 
         {botError && (
           <div className="bot-error" role="alert">
