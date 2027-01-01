@@ -58,8 +58,9 @@ function Lights() {
 }
 
 /**
- * Fixed three-quarter view that fits the board to the viewport and swings
- * 180 degrees around the table when the bottom player changes (auto-flip).
+ * Top-down camera (straight down on the board, narrow 24° lens so it reads like a 2D board).
+ * Flipping sides spins the view 180°: the camera's up vector rotates while the pieces
+ * counter-rotate to stay upright on screen — exactly how a chess.com board flip feels.
  */
 function CameraRig() {
   const bottomColor = useGame((s) => s.bottomColor)
@@ -82,30 +83,26 @@ function CameraRig() {
     }
   }, [camera, gl])
 
-  const target = useMemo(() => new THREE.Vector3(0, 0.15, 0), [])
+  const target = useMemo(() => new THREE.Vector3(0, 0.02, 0), [])
   // Flip transition: current azimuth, start/end azimuth, start time.
   const flip = useRef({ current: 0, from: 0, to: 0, start: 0, ready: false })
 
   const aspect = size.width / Math.max(1, size.height)
-  const fov = aspect < 0.72 ? 46 : aspect < 1.05 ? 42 : 34
-  const elevation = 0.95
-
-  const radius = useMemo(() => {
-    const t = Math.tan(THREE.MathUtils.degToRad(fov) / 2)
-    const needWidth = (9.56 / (2 * t * aspect)) * 1.04 + 0.4
-    const needDepth = (9.56 * Math.sin(elevation) + 1.7) / (2 * t)
-    return Math.max(needWidth, needDepth, 11.5)
-  }, [fov, aspect])
+  const FOV = 24
+  // The board frame (half-extent 4.95 incl. a little shadow) fills ~70% of the height in
+  // landscape and ~94% of the width in portrait, leaving the HUD corners free.
+  const need = aspect >= 1 ? 4.95 / (aspect >= 1.5 ? 0.78 : 0.72) : 4.95 / (0.94 * aspect)
+  const radius = need / Math.tan(THREE.MathUtils.degToRad(FOV) / 2)
 
   useLayoutEffect(() => {
     const cam = camera as THREE.PerspectiveCamera
     if (cam.isPerspectiveCamera) {
-      cam.fov = fov
-      cam.near = 0.1
-      cam.far = 140
+      cam.fov = FOV
+      cam.near = 0.5
+      cam.far = Math.max(160, radius * 2 + 20)
       cam.updateProjectionMatrix()
     }
-  }, [camera, fov])
+  }, [camera, radius])
 
   useFrame(() => {
     const targetAz = bottomColor === 'b' ? Math.PI : 0
@@ -122,7 +119,7 @@ function CameraRig() {
       f.to = targetAz
       f.start = now
     } else if (Math.abs(normalizedTarget - normalizedTo) > 0.0001) {
-      // Start a new 180-degree swing from wherever we are right now.
+      // Start a new 180-degree spin from wherever we are right now.
       const from = f.current
       const diff = Math.atan2(Math.sin(targetAz - from), Math.cos(targetAz - from))
       f.from = from
@@ -133,14 +130,12 @@ function CameraRig() {
     const p = Math.min(1, Math.max(0, (now - f.start) / FLIP_MS))
     const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2
     f.current = f.from + (f.to - f.from) * e
-    bridge.camera = { azimuth: f.current, progress: p, targetAzimuth: targetAz }
+    bridge.camera = { azimuth: f.current, progress: p, targetAzimuth: targetAz, topDown: true }
 
-    // Pull the camera back mid-swing so the board's diagonal never clips the viewport.
-    const r = radius * (1 + 0.42 * Math.sin(Math.PI * p))
-    const a = f.current
-    const ce = Math.cos(elevation)
-    const se = Math.sin(elevation)
-    camera.position.set(target.x + r * ce * Math.sin(a), target.y + r * se, target.z + r * ce * Math.cos(a))
+    // Tiny push-in/out mid-spin so the flip has some life.
+    const r = radius * (1 + 0.035 * Math.sin(Math.PI * p))
+    camera.position.set(target.x, target.y + r, target.z)
+    camera.up.set(-Math.sin(f.current), 0, -Math.cos(f.current))
     camera.lookAt(target)
   })
 
@@ -152,7 +147,7 @@ export function BoardCanvas() {
     <Canvas
       shadows="percentage"
       dpr={[1, 2]}
-      camera={{ fov: 36, near: 0.1, far: 140, position: [0, 13, 9] }}
+      camera={{ fov: 24, near: 0.5, far: 200, position: [0, 32, 0] }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping
@@ -160,7 +155,6 @@ export function BoardCanvas() {
       }}
     >
       <color attach="background" args={['#190f0a']} />
-      <fog attach="fog" args={['#190f0a', 30, 62]} />
       <StudioEnvironment />
       <Lights />
       <CameraRig />

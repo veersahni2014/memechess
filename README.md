@@ -2,11 +2,12 @@
 
 **Made by SAMAR SAHNI** — his animated byline (gradient shine, twinkling stars, gentle bob) sits right above the wordmark and as a small watermark on the play screen.
 
-A normal, good-looking 3D chess board — until somebody does something big. Then **that square turns into a tiny screen and plays a real meme clip with its original sound** while the piece on it fades see-through.
+A normal, good-looking wooden chess board seen from straight above — classic chess.com-style pieces on oak and walnut squares — until somebody does something big. Then **that square turns into a tiny screen and plays a real meme clip with its original sound** while the piece on it fades see-through.
 
 - **Pass & Play** (local hot-seat PvP, auto-flip camera on by default)
 - **vs Stockfish** (real Stockfish 19 WASM running in a Web Worker, Easy / Normal / Hard, play White or Black)
 - **Meme clips on the big events only** — captures, checks, castling, en passant, promotion, checkmate and draws
+- **Top-down view with clear pieces** — the camera looks straight down (like chess.com), and every piece is a crisp classic piece sprite (white with ink outlines, black with light detail) that stays upright on screen when the board spins in Pass & Play
 - **Captured-pieces tray + material score** — the black pieces White has taken and the white pieces Black has taken, grouped by value, with who is ahead on material ("White +3", "Black +1", "Even")
 - **Wood-grain board** — procedural oak / walnut tiles and a mahogany frame, brass inlay and rank/file coordinates printed in the corner of the edge squares (always oriented for the player at the bottom)
 - Desktop + mobile (tap-tap to move), works fully offline once loaded, no backend
@@ -30,11 +31,11 @@ npm test           # 32 unit tests (vitest)
 npm run test:e2e   # builds nothing; drives dist/ in real Chrome via scripts/smoke.mjs
 ```
 
-`npm run test:e2e` needs Chrome installed (`C:/Program Files/Google/Chrome/Application/chrome.exe` or set `CHROME_PATH`). It starts `vite preview` itself, plays real games with real mouse clicks / touch taps, and checks clips, sound, rules and layout (82 checks). To run it against a server you already started, set `BASE=http://127.0.0.1:5173`.
+`npm run test:e2e` needs Chrome installed (`C:/Program Files/Google/Chrome/Application/chrome.exe` or set `CHROME_PATH`). It starts `vite preview` itself, plays real games with real mouse clicks / touch taps, and checks clips, sound, rules and layout (83 checks). To run it against a server you already started, set `BASE=http://127.0.0.1:5173`.
 
 `npm run test:e2e:extra` is a second, shorter browser pass for edge flows (cancelling a Stockfish search with **New**, auto-flip off, starting muted then unmuting mid-clip, leaving through **Menu** during a clip — 17 checks). It expects a server to already be running (`npm run dev` → uses `http://127.0.0.1:5173`; set `BASE` to point somewhere else).
 
-What the automated checks cover: manifest + all 50 clip files served; credits screen; the animated "by SAMAR SAHNI" byline above the logo and the play-screen watermark, menu switches and persistence; selection / deselect / illegal taps; quiet moves (no clip, immediate auto-flip); capture, check, castling, en passant, promotion (picker, cancel, clip), checkmate (skip + automatic modal, Play again, Main menu); the captured-pieces tray and material score (empty "Even", "White +1" after a capture and after en passant, reset on New, "Black +1" in the extra pass); real `<video>` playback with sound (unmuted, advancing, correct clip); the piece on the clip square going transparent and the meme screen popping to 120% while a clip plays, then resetting after; mute/unmute during a clip; deferred auto-flip; Stockfish thinking state, reply, WASM loading; mobile viewport overflow, touch taps and mobile clip playback; zero page errors / console errors.
+What the automated checks cover: manifest + all 50 clip files served; credits screen; the animated "by SAMAR SAHNI" byline above the logo and the play-screen watermark; the straight-down top-view camera; menu switches and persistence; selection / deselect / illegal taps; quiet moves (no clip, immediate auto-flip); capture, check, castling, en passant, promotion (picker, cancel, clip), checkmate (skip + automatic modal, Play again, Main menu); the captured-pieces tray and material score (empty "Even", "White +1" after a capture and after en passant, reset on New, "Black +1" in the extra pass); real `<video>` playback with sound (unmuted, advancing, correct clip); the piece on the clip square going transparent and the meme screen popping to 120% while a clip plays, then resetting after; mute/unmute during a clip; deferred auto-flip; Stockfish thinking state, reply, WASM loading; mobile viewport overflow, touch taps and mobile clip playback; zero page errors / console errors.
 
 ## How to play
 
@@ -66,10 +67,10 @@ If a move qualifies for several events, the highest priority wins:
 
 - **Inside the square.** The clip is a flat `VideoTexture` plane inside a dark bezel on the affected tile. It is real 3D geometry, so it stays glued to the square and turns with the board when the camera flips.
 - **20% bigger while it plays.** For as long as a clip (or caption card) is on screen, the whole meme display — bezel, colour rim and video — pops to **120% of the tile** (quick eased grow), so the meme reads clearly on desktop and mobile. It vanishes with the clip.
-- **The piece gets out of the way.** A piece standing on that square fades to ~10% opacity (and stops casting a shadow) for as long as the clip — or falling-back caption card — plays, then fades back in. Nothing floats or hops; the square stays put and the piece stays visible as a faint ghost.
+- **The piece gets out of the way.** A piece standing on that square fades to ~12% opacity for as long as the clip — or falling-back caption card — plays, then fades back in. Nothing floats or hops; the piece is a faint ghost over the corner of the clip.
 - **The game never waits for a clip.** Input unlocks as soon as the piece-movement animation finishes (~300 ms). A new big event replaces the clip that is playing. Quiet moves never interrupt a clip. Only promotion selection and the end of the game pause input.
 - **One clip at a time, with audio.** A new clip stops the previous one. Clips are capped at their trimmed length (2.0–2.8 s; checkmate 3.2–3.6 s) and end themselves on the video's `ended` event, with a safety timer behind it. **Anything longer than 6.5 s is discarded** — see the clip pack below.
-- **Auto-flip in Pass & Play.** The camera swings 180° to the player about to move. If a clip is playing (or about to), the swing waits until the square goes quiet, so the meme plays in a steady, upright frame. The swing pulls the camera back slightly mid-turn so the board never clips the viewport.
+- **Auto-flip in Pass & Play.** The top-down view spins 180° to the player about to move. The piece sprites counter-rotate during the spin so they stay upright on screen while the board turns underneath — just like flipping the board on chess.com. If a clip is playing (or about to), the swing waits until the square goes quiet, so the meme plays in a steady, upright frame. The view zooms out a touch mid-spin.
 - **Audio unlock.** Video and WebAudio are primed inside the **Start game** click. If a browser still blocks sound for a clip, the clip plays muted and a **"Tap for sound"** chip appears; the next tap enables audio for the rest of the session. A per-clip load failure falls back to a pop-art caption card drawn on the square (`BONK!`, `UH OH`, `GG EZ`, …) — the game never breaks on a missing asset.
 - **Mute** stops both clip audio and the synthesised board sounds and persists in `localStorage`.
 
@@ -160,6 +161,7 @@ Vite 8 · React 19 · TypeScript 7 · three.js 0.188 · @react-three/fiber 9 · 
 public/
   engine/                 Stockfish 19 lite single + GPL license
   memes/                  manifest.json, CREDITS.md, <deck>/*.{mp4,webm}
+  pieces/                 12 classic piece sprites (wp.png … bk.png), CREDITS.md, src/*.svg
 src/
   App.tsx, main.tsx, styles.css
   game/
@@ -177,11 +179,11 @@ src/
     sfx.ts                synthesised WebAudio sound effects (no files)
     unlock.ts             audio unlock state + "tap for sound"
   three/
-    BoardCanvas.tsx       Canvas, lights, studio environment, camera rig + auto-flip
+    BoardCanvas.tsx       Canvas, lights, studio environment, top-down camera rig + 180° spin flip
     BoardLayer.tsx        tiles, frame, coordinate labels, highlights, hover, invisible click/tap catcher
     boardTextures.ts      procedural wood-grain textures + coordinate glyphs (canvas, no image assets)
-    Pieces.tsx            piece placement, move/castle/capture animation, transparent-under-clip fade
-    PieceModel.tsx        procedural lathe/extrude pieces (+ per-piece fadeable material)
+    Pieces.tsx            flat piece sprites: placement, slide/castle/capture animation, ghost fade, upright counter-rotation
+    pieceTextures.ts      loads the 12 classic piece sprites from public/pieces/ (cached textures)
     MemeScreen.tsx        in-square video/caption plane + playback logic
     Flashes.tsx           expanding pop-art square rings
     coords.ts             square <-> world mapping
@@ -223,5 +225,6 @@ Chosen in planning and kept deliberately tight:
 
 - Chess engine: [Stockfish](https://stockfishchess.org/) 19 via [stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0).
 - Meme clips: real meme videos with their original sound, cut from the YouTube uploads listed per clip in [`public/memes/CREDITS.md`](public/memes/CREDITS.md) — copyright remains with the original creators; bundled for personal, local use.
+- Chess piece artwork: classic **Cburnett** chess set, CC BY-SA 3.0, via Wikimedia Commons — rasterised to the 12 PNG sprites in `public/pieces/` (see [`public/pieces/CREDITS.md`](public/pieces/CREDITS.md)).
 - Rules: [chess.js](https://github.com/jhlywa/chess.js). Rendering: [three.js](https://threejs.org/) + [React Three Fiber](https://r3f.docs.pmnd.rs/).
-- Everything else (board, procedural pieces, UI, sound effects, caption cards, scripts) is original to this project.
+- Everything else (board geometry and wood textures, coordinate labels, UI, sound effects, caption cards, scripts) is original to this project.

@@ -8,8 +8,8 @@ import { useGame } from './store'
 export interface MemeChessBridge {
   store: typeof useGame
   project: ((square: string) => { x: number; y: number } | null) | null
-  /** Live camera flip diagnostics (azimuth in radians, progress 0..1, target side). */
-  camera: { azimuth: number; progress: number; targetAzimuth: number } | null
+  /** Live camera diagnostics (azimuth in radians, progress 0..1, target side). */
+  camera: { azimuth: number; progress: number; targetAzimuth: number; topDown?: boolean } | null
   /** Current opacity of the piece standing on each square (1 = solid, ~0.1 = ghosted under a playing clip). */
   pieceOpacity: Record<string, number>
   /** Current scale of the meme screen on the board (1 = tile size, 1.2 = 20% bigger while a clip plays); null when idle. */

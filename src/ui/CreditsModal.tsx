@@ -75,6 +75,24 @@ export function CreditsModal({ onClose }: { onClose: () => void }) {
             )
           })}
           <section>
+            <h3 className="credit-deck">Chess pieces</h3>
+            <p>
+              The flat piece sprites come from the classic Cburnett chess set on Wikimedia Commons (author Cburnett),
+              licensed under Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0). They were rasterised from SVG to
+              PNG with a soft drop shadow (and a faint warm halo on the black pieces) so they stay crisp on the wooden
+              board; the adapted sprites are shared under the same license. Full details are in{' '}
+              <code>pieces/CREDITS.md</code>. Source:{' '}
+              <a
+                href="https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces"
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                Wikimedia Commons — SVG chess pieces
+              </a>
+              .
+            </p>
+          </section>
+          <section>
             <h3 className="credit-deck">Stockfish</h3>
             <p>
               Chess engine: Stockfish 19 (lite, single-threaded WebAssembly build by Nathan Rugg / stockfish.js), licensed under

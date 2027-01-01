@@ -260,6 +260,12 @@ try {
       : null
   })
   check('captured tray starts empty with material "Even"', !!trayStart && trayStart.visible && trayStart.score === 'Even' && trayStart.pieces === 0, JSON.stringify(trayStart))
+  const camInfo = await page.evaluate(() => window.__memeChess.camera)
+  check(
+    'camera is a straight-down top view, white at the bottom',
+    !!camInfo && camInfo.topDown === true && Math.abs(camInfo.azimuth) < 1e-6 && camInfo.progress === 1,
+    JSON.stringify(camInfo),
+  )
   await page.screenshot({ path: 'shots/e2e-03-pvp-start.png' })
   const hudBy = page.locator('.hud .by-samar').first()
   const hudByInfo = (await hudBy.count())
