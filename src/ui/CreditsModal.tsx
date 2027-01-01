@@ -33,12 +33,11 @@ export function CreditsModal({ onClose }: { onClose: () => void }) {
         </div>
         <div className="credits-body">
           <p>
-            The bundled pack uses free-license stock footage and sound effects from Mixkit (mixkit.co) under the Mixkit Stock
-            Video Free License and the Mixkit Sound Effects Free License: free for commercial and non-commercial use,
-            modification allowed, attribution not required. Each clip is an original edit — the silent stock footage is
-            centre-cropped to 1:1, trimmed, loudness-normalised and paired with a Mixkit sound effect. The list below is
-            generated from the clip manifest, one entry per clip, with author, license and source link. Square-specific
-            overrides use the same clips.
+            Every clip in the bundled pack is a real internet meme with its original sound, cut from the public YouTube
+            upload linked on each entry. Copyright in the footage, audio and characters stays with the original creators;
+            the uploads below are credited for each clip. The pack is bundled for personal, local use only — not for
+            commercial redistribution. Each file is a plain edit: the chosen moment is trimmed, centre-cropped to 1:1,
+            loudness-normalised and encoded for the web.
           </p>
           {total === 0 && (
             <div className="credit-empty">
@@ -89,6 +88,7 @@ export function CreditsModal({ onClose }: { onClose: () => void }) {
           </section>
         </div>
         <div className="credits-foot">
+          <span className="credit-by">Made by SAMAR SAHNI</span>
           <button type="button" className="btn-secondary" onClick={onClose}>
             Done
           </button>

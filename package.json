@@ -2,6 +2,7 @@
   "name": "meme-chess-3d",
   "private": true,
   "version": "1.0.0",
+  "author": "SAMAR SAHNI",
   "type": "module",
   "description": "3D chess with Stockfish, local hot-seat PvP, and meme video reactions on big moves.",
   "engines": {

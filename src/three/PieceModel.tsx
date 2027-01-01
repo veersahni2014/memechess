@@ -101,11 +101,25 @@ function knightHead(): THREE.BufferGeometry {
 const WHITE = new THREE.MeshStandardMaterial({ color: '#e7d2ad', roughness: 0.42, metalness: 0.03 })
 const BLACK = new THREE.MeshStandardMaterial({ color: '#2b1c16', roughness: 0.34, metalness: 0.06 })
 
+/** Shared opaque material for a colour. Callers that need to fade one piece clone it. */
+export function basePieceMaterial(color: Color): THREE.MeshStandardMaterial {
+  return color === 'w' ? WHITE : BLACK
+}
+
 const ROOK_RING = Array.from({ length: 6 }, (_, i) => (i / 6) * Math.PI * 2)
 const QUEEN_PEARLS = Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2 + Math.PI / 8)
 
-export function PieceModel({ type, color }: { type: PieceSymbol; color: Color }) {
-  const mat = color === 'w' ? WHITE : BLACK
+export function PieceModel({
+  type,
+  color,
+  material,
+}: {
+  type: PieceSymbol
+  color: Color
+  /** Optional per-piece material (used to fade the piece under a playing clip). */
+  material?: THREE.Material
+}) {
+  const mat = material ?? basePieceMaterial(color)
   switch (type) {
     case 'p':
       return <mesh geometry={lathe('pawn', PAWN)} material={mat} castShadow receiveShadow />

@@ -1273,12 +1273,29 @@ code {
   padding: 12px 22px 16px;
   border-top: 3px solid var(--ink);
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   background: var(--paper);
 }
 
 .credits-foot .btn-secondary {
   min-width: 120px;
+}
+
+.credit-by {
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.menu-by {
+  margin: 6px 4px 0;
+  color: #c9b394;
+  font-size: 11.5px;
 }
 
 /* ==========================================================================

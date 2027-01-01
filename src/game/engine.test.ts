@@ -29,24 +29,25 @@ describe('difficulty settings', () => {
 describe('bundled clip manifest', () => {
   it('covers every deck with the planned number of real clips', () => {
     const expected: Record<string, number> = {
-      capture: 6,
-      check: 3,
+      capture: 7,
+      check: 4,
       castle: 2,
       enPassant: 2,
       promotion: 3,
       checkmate: 4,
-      result: 2,
+      result: 3,
     }
     for (const [deck, count] of Object.entries(expected)) {
-      const list = (manifest.decks as Record<string, { id: string; mp4?: string; webm?: string; durationMs: number; license?: string; source?: string }[]>)[deck]
+      const list = (manifest.decks as Record<string, { id: string; mp4?: string; webm?: string; durationMs: number; license?: string; source?: string; author?: string }[]>)[deck]
       expect(list, deck).toHaveLength(count)
       for (const c of list) {
         expect(c.mp4, `${c.id} mp4`).toBeTruthy()
         expect(c.webm, `${c.id} webm`).toBeTruthy()
         expect(c.durationMs).toBeGreaterThanOrEqual(1500)
         expect(c.durationMs).toBeLessThanOrEqual(4000)
-        expect(c.license).toBeTruthy()
-        expect(c.source).toMatch(/^https:\/\//)
+        expect(c.license, `${c.id} license`).toBeTruthy()
+        expect(c.author, `${c.id} author`).toBeTruthy()
+        expect(c.source, `${c.id} source`).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=/)
       }
     }
   })

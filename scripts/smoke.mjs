@@ -185,13 +185,20 @@ try {
   // credits modal
   await page.getByRole('button', { name: /Clip credits/i }).click()
   await page.getByRole('dialog', { name: /Clip credits/i }).waitFor()
+  await page.waitForTimeout(450) // let the pop-in animation finish before measuring / screenshotting
   const creditCount = await page.locator('.credit-item').count()
   const creditText = await page.locator('.credits-card').innerText()
   const creditHrefs = await page.locator('.credit-item .credit-meta a').evaluateAll((els) => els.map((e) => e.getAttribute('href')))
-  check('credits modal lists every bundled clip (22)', creditCount === 22, `count=${creditCount}`)
+  const totalClips = Object.values(manifest.decks).reduce((n, list) => n + list.length, 0)
+  check('credits modal lists every bundled clip (25)', creditCount === totalClips && totalClips === 25, `count=${creditCount}/${totalClips}`)
   check(
-    'credits modal names the license and links every source',
-    /Mixkit/.test(creditText) && /License/.test(creditText) && creditHrefs.length === 22 && creditHrefs.every((h) => h && h.startsWith('https://mixkit.co/free-stock-video/')),
+    'credits modal names the source (YouTube, original sound, personal use) and links every clip',
+    /YouTube/i.test(creditText) &&
+      /original sound/i.test(creditText) &&
+      /personal/i.test(creditText) &&
+      /Made by SAMAR SAHNI/i.test(creditText) &&
+      creditHrefs.length === totalClips &&
+      creditHrefs.every((h) => h && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]+$/.test(h)),
     `links=${creditHrefs.length}`,
   )
   await page.screenshot({ path: 'shots/e2e-02-credits.png' })
@@ -217,7 +224,7 @@ try {
   await startPvp()
   await page.waitForTimeout(1400)
   let s = await getState()
-  check('PvP game starts with the full manifest', s.screen === 'game' && s.mode === 'pvp' && !!s.manifestCounts && s.manifestCounts.capture === 6, JSON.stringify(s.manifestCounts))
+  check('PvP game starts with the full manifest', s.screen === 'game' && s.mode === 'pvp' && !!s.manifestCounts && s.manifestCounts.capture === 7, JSON.stringify(s.manifestCounts))
   check('initial state: white to move, white at bottom, 32 pieces', s.turn === 'w' && s.bottomColor === 'w' && s.board.length === 32)
   await page.screenshot({ path: 'shots/e2e-03-pvp-start.png' })
 
@@ -276,6 +283,11 @@ try {
   await page.waitForTimeout(250)
   let v = await getVideo()
   check('capture clip is actually playing with sound', videoOk && !!v && !v.paused && v.muted === false && v.currentTime > 0.03 && v.src.includes(capClipId) && v.readyState >= 2, JSON.stringify(v))
+  // the piece on the clip square turns transparent while its clip plays (no floating / hopping)
+  await page.waitForTimeout(380)
+  const midFade = await page.evaluate(() => ({ d5: window.__memeChess.pieceOpacity.d5, a2: window.__memeChess.pieceOpacity.a2 }))
+  check('piece on the clip square goes transparent while the clip plays', typeof midFade.d5 === 'number' && midFade.d5 < 0.2, JSON.stringify(midFade))
+  check('pieces on other squares stay opaque', Math.abs((midFade.a2 ?? 1) - 1) < 0.01, JSON.stringify(midFade))
   await shot('shots/e2e-05-capture-clip.png')
   // another capture must not be possible by the same player, and the mover cannot move twice
   await clickSquare('d1')
@@ -287,6 +299,8 @@ try {
   check('after the capture clip ends the camera flips to black', s.bottomColor === 'b' && s.pendingBottom === null && s.activeClip === null, `bottom=${s.bottomColor}`)
   check('move number advanced and it is black to move', s.turn === 'b' && s.moveSeq === 3, `seq=${s.moveSeq}`)
   await settleCamera()
+  const afterFade = await page.evaluate(() => window.__memeChess.pieceOpacity.d5)
+  check('piece on the square fades back to opaque after the clip ends', typeof afterFade === 'number' && afterFade >= 0.98, `opacity=${afterFade}`)
   await page.screenshot({ path: 'shots/e2e-06-after-capture.png' })
 
   // ------------------------------------------------------------------ 2. castling, rook flash, mute toggle during a clip

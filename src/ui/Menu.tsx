@@ -202,6 +202,7 @@ export function Menu() {
             Big moments only: captures, checks, castling, en passant, promotion, checkmate and draws. Quiet moves stay quiet.
           </span>
         </footer>
+        <p className="credit-by menu-by">Made by SAMAR SAHNI</p>
       </div>
 
       {creditsOpen && <CreditsModal onClose={() => setCreditsOpen(false)} />}

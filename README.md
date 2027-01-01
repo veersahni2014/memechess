@@ -1,6 +1,8 @@
 # Meme Chess 3D
 
-A normal, good-looking 3D chess board — until somebody does something big. Then **that square turns into a tiny screen and plays a funny clip with sound** while the piece floats out of the way.
+**Made by SAMAR SAHNI**
+
+A normal, good-looking 3D chess board — until somebody does something big. Then **that square turns into a tiny screen and plays a real meme clip with its original sound** while the piece on it fades see-through.
 
 - **Pass & Play** (local hot-seat PvP, auto-flip camera on by default)
 - **vs Stockfish** (real Stockfish 19 WASM running in a Web Worker, Easy / Normal / Hard, play White or Black)
@@ -26,11 +28,11 @@ npm test           # 27 unit tests (vitest)
 npm run test:e2e   # builds nothing; drives dist/ in real Chrome via scripts/smoke.mjs
 ```
 
-`npm run test:e2e` needs Chrome installed (`C:/Program Files/Google/Chrome/Application/chrome.exe` or set `CHROME_PATH`). It starts `vite preview` itself, plays real games with real mouse clicks / touch taps, and checks clips, sound, rules and layout (71 checks). To run it against a server you already started, set `BASE=http://127.0.0.1:5173`.
+`npm run test:e2e` needs Chrome installed (`C:/Program Files/Google/Chrome/Application/chrome.exe` or set `CHROME_PATH`). It starts `vite preview` itself, plays real games with real mouse clicks / touch taps, and checks clips, sound, rules and layout (74 checks). To run it against a server you already started, set `BASE=http://127.0.0.1:5173`.
 
-`npm run test:e2e:extra` is a second, shorter browser pass for edge flows (cancelling a Stockfish search with **New**, auto-flip off, starting muted then unmuting mid-clip, leaving through **Menu** during a clip — 15 checks). It expects a server to already be running (`npm run dev` → uses `http://127.0.0.1:5173`; set `BASE` to point somewhere else).
+`npm run test:e2e:extra` is a second, shorter browser pass for edge flows (cancelling a Stockfish search with **New**, auto-flip off, starting muted then unmuting mid-clip, leaving through **Menu** during a clip — 16 checks). It expects a server to already be running (`npm run dev` → uses `http://127.0.0.1:5173`; set `BASE` to point somewhere else).
 
-What the automated checks cover: manifest + all 44 clip files served; credits screen; menu switches and persistence; selection / deselect / illegal taps; quiet moves (no clip, immediate auto-flip); capture, check, castling, en passant, promotion (picker, cancel, clip), checkmate (skip + automatic modal, Play again, Main menu); real `<video>` playback with sound (unmuted, advancing, correct clip); mute/unmute during a clip; deferred auto-flip; Stockfish thinking state, reply, WASM loading; mobile viewport overflow, touch taps and mobile clip playback; zero page errors / console errors.
+What the automated checks cover: manifest + all 50 clip files served; credits screen; menu switches and persistence; selection / deselect / illegal taps; quiet moves (no clip, immediate auto-flip); capture, check, castling, en passant, promotion (picker, cancel, clip), checkmate (skip + automatic modal, Play again, Main menu); real `<video>` playback with sound (unmuted, advancing, correct clip); mute/unmute during a clip; deferred auto-flip; Stockfish thinking state, reply, WASM loading; mobile viewport overflow, touch taps and mobile clip playback; zero page errors / console errors.
 
 ## How to play
 
@@ -58,35 +60,35 @@ If a move qualifies for several events, the highest priority wins:
 ### Playback rules
 
 - **Inside the square.** The clip is a flat `VideoTexture` plane inside a dark bezel on the affected tile. It is real 3D geometry, so it stays glued to the square and turns with the board when the camera flips.
-- **The piece gets out of the way.** A piece standing on that square floats up (~0.6 units) and bobs until the clip ends, leaving the whole square readable.
+- **The piece gets out of the way.** A piece standing on that square fades to ~10% opacity (and stops casting a shadow) for as long as the clip — or falling-back caption card — plays, then fades back in. Nothing floats or hops; the square stays put and the piece stays visible as a faint ghost.
 - **The game never waits for a clip.** Input unlocks as soon as the piece-movement animation finishes (~300 ms). A new big event replaces the clip that is playing. Quiet moves never interrupt a clip. Only promotion selection and the end of the game pause input.
-- **One clip at a time, with audio.** A new clip stops the previous one. Clips are capped at their trimmed length (1.6–2.4 s; checkmate 3.2–3.6 s) and end themselves on the video's `ended` event, with a safety timer behind it.
+- **One clip at a time, with audio.** A new clip stops the previous one. Clips are capped at their trimmed length (2.0–2.8 s; checkmate 3.2–3.6 s) and end themselves on the video's `ended` event, with a safety timer behind it.
 - **Auto-flip in Pass & Play.** The camera swings 180° to the player about to move. If a clip is playing (or about to), the swing waits until the square goes quiet, so the meme plays in a steady, upright frame. The swing pulls the camera back slightly mid-turn so the board never clips the viewport.
 - **Audio unlock.** Video and WebAudio are primed inside the **Start game** click. If a browser still blocks sound for a clip, the clip plays muted and a **"Tap for sound"** chip appears; the next tap enables audio for the rest of the session. A per-clip load failure falls back to a pop-art caption card drawn on the square (`BONK!`, `UH OH`, `GG EZ`, …) — the game never breaks on a missing asset.
 - **Mute** stops both clip audio and the synthesised board sounds and persists in `localStorage`.
 
 ## The clip pack
 
-22 clips ship in `public/memes/` (~9.8 MB total for both formats). Every clip has sound.
+25 real meme clips ship in `public/memes/` (50 files, ~9.1 MB total for both formats). Every clip keeps its **original sound** — the actual meme audio, not stock sound effects.
 
 | Deck | Clips | Titles |
 | --- | ---: | --- |
-| `capture` | 6 | Cat with sunglasses turns to camera · Baby boy laughing · Kittens fighting in a field · Frustrated gamer yelling · Happy girl with a smoke flare · Grimacing IT engineer |
-| `check` | 3 | Surprised man with hands on head · Animated screaming man with spiral glasses · Shocked woman in a park |
-| `castle` | 2 | Two puppies side by side · Man breakdancing |
-| `enPassant` | 2 | Kitten hiding outside · Whispering a funny secret |
-| `promotion` | 3 | Entrepreneur fist pump · Champagne cork popping · Smoke flare spin |
-| `checkmate` | 4 | Boxer knocked out · Man laughing at his phone · Man screaming on his knees · Friends toast at a party |
-| `result` (draw) | 2 | Puppy in the grass + sad trombone · Sleepy kittens + losing piano |
+| `capture` | 7 | Emotional Damage · Bruh (Tony Farmer) · Damn Son, where'd you find this? · OH HELL NAH! · GTA V — Wasted · It's free real estate · THIS BITCH EMPTY — YEET |
+| `check` | 4 | Huh? Cat · Oh no no no (laugh) · It's a trap! (Admiral Ackbar) · No God, please no! (Michael Scott) |
+| `castle` | 2 | Two bros chillin' in a hot tub · It's morphin' time! (Power Rangers) |
+| `enPassant` | 2 | RKO outta nowhere · You've been gnomed |
+| `promotion` | 3 | UNLIMITED POWER! (Palpatine) · IT'S OVER 9000! · I am the danger (Breaking Bad) |
+| `checkmate` | 4 | And then along came Zeus · Coffin Dance (Astronomia) · To be continued (lion opens car door) · You got knocked the f\*\*\* out (Friday) |
+| `result` (draw) | 3 | Sad Hamster violin · Hello darkness (Sad Affleck) · Curb Your Enthusiasm credits |
 
 ### Where they come from (and the honest caveat)
 
-- **Footage:** [Mixkit](https://mixkit.co/free-stock-video/) free stock video, under the **Mixkit Stock Video Free License** (free for commercial and non-commercial use, modification allowed, attribution not required).
-- **Sound:** [Mixkit](https://mixkit.co/free-sound-effects/) free sound effects, under the **Mixkit Sound Effects Free License**. Mixkit stock footage is silent, so each clip was muxed with one or two sound effects (cartoon laugh, boing, donkey scream, sad trombone, crowd cheer, arcade game over, …).
-- **No copyrighted internet memes.** These are free-license stock clips edited into meme-style reactions, not famous viral videos. That keeps the pack legal to ship. Full per-clip attribution, licenses and source links are in [`public/memes/CREDITS.md`](public/memes/CREDITS.md), in `public/memes/manifest.json`, and in the in-game **Clip credits & licenses** screen.
-- **Each clip is an original edit:** centre-cropped to 512×512, trimmed to a chosen window, 25 fps, loudness-normalised (`-15 LUFS`), faded, and encoded as:
+- **Real memes, original audio.** Each clip is cut from a public YouTube upload of the meme with its own sound — Steven He's "Emotional Damage", the "bruh" Vine, Palpatine's "Unlimited Power", "It's over 9000", the coffin dance, "To be continued", and so on.
+- **Copyright stays with the creators.** These are copyrighted meme videos, bundled here for **personal, local use only** — don't redistribute the pack commercially. Every clip's source upload and channel are linked in [`public/memes/CREDITS.md`](public/memes/CREDITS.md), in `public/memes/manifest.json`, and in the in-game **Clip credits & licenses** screen.
+- **How each clip is edited:** the chosen moment is trimmed from the source (window recorded in the manifest/credits), centre-cropped to 512×512, 25 fps, original audio loudness-normalised (`-15 LUFS`) with short fades, and encoded as:
   - `*.mp4` — H.264 + AAC (Safari / iOS)
   - `*.webm` — VP9 + Opus (Chrome / Firefox / Android / Edge)
+- **Durations:** normal events 2.0–2.8 s, checkmate 3.2–3.6 s.
 - **Selection:** per-square override if one is set, otherwise the event deck; the previous clip for that deck is avoided when there is an alternative. The choice is random among the remaining candidates.
 
 ### Swapping in your own memes
@@ -122,18 +124,16 @@ Everything is data-driven through `public/memes/manifest.json`; no code changes 
 - `durationMs` should be the real length of the clip. Normal clips are expected to be 1.5–2.5 s; checkmate clips up to ~4 s. A clip with a different length still plays; the safety timer just waits longer.
 - Square overrides use clip ids from the same deck.
 - The credits screen reads `title`, `author`, `license`, `source` and `notes` straight from the manifest.
-- If you replace the whole pack and want to regenerate the credits markdown, edit `scripts/clips.spec.mjs` and run the asset pipeline below — or just edit the JSON.
+- If you replace the whole pack and want to regenerate the credits markdown, edit `scripts/memes.spec.mjs` and run the asset pipeline below — or just edit the JSON.
 
-### Rebuilding the stock pack from source (optional, dev only)
+### Rebuilding the clip pack from source (optional, dev only)
 
 The repo contains the pipeline, not the multi-hundred-MB source downloads:
 
-1. `scripts/commons.mjs` / `scripts/commons-cat.mjs` / `scripts/mixkit-list.mjs` / `scripts/mixkit-sfx-list.mjs` — research helpers used to shortlist candidates.
-2. `scripts/clip-research.mjs` — downloads candidate clips and composes frame contact sheets for picking windows.
-3. `scripts/clips.spec.mjs` — the 22 chosen clips: source id, trim window, crop, sound-effect ids/timings, captions, attribution.
-4. `scripts/build-clips.mjs [pages] [sfx] [preview] [build] [manifest] [ids…]` — downloads the sound-effect previews, cuts/crops/normalises/encodes MP4 + WebM, then writes `public/memes/manifest.json` and `CREDITS.md`.
+1. `scripts/memes.spec.mjs` — the 25 chosen clips: YouTube id, channel, trim window (`start`, `duration`), title, caption, source note.
+2. `scripts/build-memes.mjs [--clean] [--manifest-only] [ids…]` — finds the source videos in `MEMES_DIR/src/*__<youtubeId>/*.mp4` (default under the OS temp dir; downloads them with `yt-dlp` if missing), cuts the window, centre-crops to 512×512 @ 25 fps, loudness-normalises the original audio, encodes MP4 + WebM, then writes `public/memes/manifest.json` and `public/memes/CREDITS.md`.
 
-   It expects `ffmpeg`, `ffprobe` and `@napi-rs/canvas` in a tools folder (`FFMPEG_DIR`, default under the OS temp dir) and source videos in `CLIPS_DIR/src/<id>.mp4` (default under the OS temp dir). None of that is needed to run or build the game.
+   It expects `ffmpeg` / `ffprobe` in `FFMPEG_DIR` and `yt-dlp` at `YTDLP` (defaults under the OS temp dir). None of that is needed to run or build the game.
 
 ## Stockfish
 
@@ -171,8 +171,8 @@ src/
   three/
     BoardCanvas.tsx       Canvas, lights, studio environment, camera rig + auto-flip
     BoardLayer.tsx        tiles, frame, highlights, hover, invisible click/tap catcher
-    Pieces.tsx            piece placement, move/castle/capture animation, hover-out-of-the-way
-    PieceModel.tsx        procedural lathe/extrude pieces
+    Pieces.tsx            piece placement, move/castle/capture animation, transparent-under-clip fade
+    PieceModel.tsx        procedural lathe/extrude pieces (+ per-piece fadeable material)
     MemeScreen.tsx        in-square video/caption plane + playback logic
     Flashes.tsx           expanding pop-art square rings
     coords.ts             square <-> world mapping
@@ -182,8 +182,7 @@ scripts/
   smoke.mjs               end-to-end test (real clicks/taps in Chrome)
   extra-checks.mjs        edge-flow browser checks (needs a running server via BASE)
   shoot.mjs               quick menu/game screenshot helper for local dev
-  clips.spec.mjs, build-clips.mjs, clip-research.mjs   clip pack spec + asset pipeline
-  commons.mjs, commons-cat.mjs, mixkit-list.mjs, mixkit-sfx-list.mjs   candidate research helpers
+  memes.spec.mjs, build-memes.mjs   meme clip list + asset pipeline (YouTube source -> MP4/WebM + manifest)
 docs/screenshots/         screenshots used in this README
 ```
 
@@ -205,13 +204,15 @@ Chosen in planning and kept deliberately tight:
 - **Included:** local hot-seat PvP, Stockfish PvB, auto-flip, sound + mute, click/tap controls, mobile layout, promotion picker, checkmate/draw modal with Play again / Main menu, clip credits screen.
 - **Not included:** online multiplayer, undo, clocks, move list / FEN / PGN export, bot trash talk, meme gallery, free orbit camera, full-screen or pop-out video (the clip always lives inside the square).
 - **Auto-flip waits for the clip** instead of swinging underneath it. Input stays unlocked, so a fast opponent can still move during a clip; the camera will settle once the square is quiet again.
-- The meme clips are free-license stock footage, not copyrighted viral memes — swap the manifest if you have your own clips.
+- The meme clips are real copyrighted meme videos from YouTube, bundled for personal, local use — swap the manifest if you want a different pack.
 - **Verified in Chrome only** (desktop 1440×900 and emulated touch devices at 390×844) in this environment. Firefox, desktop Safari and real iOS/Android hardware were not available to test. The code includes the usual compatibility work (MP4/H.264+AAC fallback for Safari, `playsinline`, tap-to-unlock audio, muted fallback with a "Tap for sound" prompt) but those paths have not been exercised here.
 - Clip playback is driven by the browser's own video decoder through a `VideoTexture`; very old or low-end devices that cannot decode VP9 or H.264 will see the pop-art caption cards instead.
 
 ## Credits
 
+**Made by SAMAR SAHNI.**
+
 - Chess engine: [Stockfish](https://stockfishchess.org/) 19 via [stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0).
-- Footage and sound effects: [Mixkit](https://mixkit.co) (Mixkit Stock Video Free License, Mixkit Sound Effects Free License) — see [`public/memes/CREDITS.md`](public/memes/CREDITS.md).
+- Meme clips: real meme videos with their original sound, cut from the YouTube uploads listed per clip in [`public/memes/CREDITS.md`](public/memes/CREDITS.md) — copyright remains with the original creators; bundled for personal, local use.
 - Rules: [chess.js](https://github.com/jhlywa/chess.js). Rendering: [three.js](https://threejs.org/) + [React Three Fiber](https://r3f.docs.pmnd.rs/).
 - Everything else (board, procedural pieces, UI, sound effects, caption cards, scripts) is original to this project.
