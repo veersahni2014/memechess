@@ -25,6 +25,9 @@ const SRC = join(ROOT, 'src')
 const OUT = resolve('public/memes')
 const YT_URL = (id) => `https://www.youtube.com/watch?v=${id}`
 const LICENSE = '© its creators — personal, local use only'
+/** Clips longer than this are discarded: not built, not listed in the manifest. */
+const MAX_CLIP_MS = 6500
+const isTooLong = (c) => c.duration * 1000 > MAX_CLIP_MS
 
 const args = process.argv.slice(2)
 const clean = args.includes('--clean')
@@ -95,6 +98,12 @@ if (clean) {
 
 if (!manifestOnly) {
   for (const c of clips) {
+    if (isTooLong(c)) {
+      console.log(`discarded ${c.id} | ${c.duration.toFixed(1)}s is longer than the ${MAX_CLIP_MS / 1000}s cap`)
+      rmSync(join(OUT, c.deck, `${c.id}.mp4`), { force: true })
+      rmSync(join(OUT, c.deck, `${c.id}.webm`), { force: true })
+      continue
+    }
     const src = findSource(c.sourceId) || downloadSource(c)
     const dir = join(OUT, c.deck)
     mkdirSync(dir, { recursive: true })
@@ -138,6 +147,7 @@ if (!manifestOnly) {
 {
   const decks = Object.fromEntries(deckOrder.map((d) => [d, []]))
   const missing = []
+  const discarded = []
   for (const c of CLIPS) {
     const mp4 = join(OUT, c.deck, `${c.id}.mp4`)
     const webm = join(OUT, c.deck, `${c.id}.webm`)
@@ -146,6 +156,10 @@ if (!manifestOnly) {
       continue
     }
     const p = probe(mp4)
+    if (p.duration * 1000 > MAX_CLIP_MS) {
+      discarded.push(`${c.id} (${(p.duration * 1000).toFixed(0)} ms)`)
+      continue
+    }
     decks[c.deck].push({
       id: c.id,
       title: c.title,
@@ -165,7 +179,7 @@ if (!manifestOnly) {
     version: 1,
     generatedAt: new Date().toISOString(),
     notes:
-      `${PACK_NOTE} Each clip keeps its original sound (loudness-normalised), is centre-cropped to 1:1 at 512×512 / 25 fps, and is encoded as MP4 (H.264/AAC) + WebM (VP9/Opus). Square overrides are optional.`,
+      `${PACK_NOTE} Each clip keeps its original sound (loudness-normalised), is centre-cropped to 1:1 at 512×512 / 25 fps, and is encoded as MP4 (H.264/AAC) + WebM (VP9/Opus). Clips longer than ${MAX_CLIP_MS / 1000} s are discarded. Square overrides are optional.`,
     decks,
     squareOverrides: {},
   }
@@ -197,5 +211,9 @@ if (!manifestOnly) {
   }
   writeFileSync(join(OUT, 'CREDITS.md'), lines.join('\n'))
   const counts = deckOrder.map((d) => `${decks[d].length} ${d}`).join(', ')
-  console.log('manifest written:', counts, missing.length ? `MISSING: ${missing.join(', ')}` : 'all clips present')
+  console.log(
+    'manifest written:',
+    counts,
+    missing.length ? `MISSING: ${missing.join(', ')}` : 'all clips present' + (discarded.length ? `, discarded >${MAX_CLIP_MS / 1000}s: ${discarded.join(', ')}` : ''),
+  )
 }

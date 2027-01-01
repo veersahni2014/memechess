@@ -85,10 +85,19 @@ function captionFor(deck: Deck, square: string): string {
   return list[hash % list.length]
 }
 
+/** Clips longer than this are discarded: never selected at runtime, never written to the manifest. */
+export const MAX_CLIP_MS = 6500
+
 function deckClips(m: MemeManifest | null, deck: Deck): MemeClip[] {
   const list = m?.decks?.[deck]
   if (!Array.isArray(list)) return []
-  return list.filter((c) => c && typeof c.id === 'string' && (c.mp4 || c.webm))
+  return list.filter(
+    (c) =>
+      c &&
+      typeof c.id === 'string' &&
+      (c.mp4 || c.webm) &&
+      !(typeof c.durationMs === 'number' && c.durationMs > MAX_CLIP_MS),
+  )
 }
 
 /**

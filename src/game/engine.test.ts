@@ -43,8 +43,8 @@ describe('bundled clip manifest', () => {
       for (const c of list) {
         expect(c.mp4, `${c.id} mp4`).toBeTruthy()
         expect(c.webm, `${c.id} webm`).toBeTruthy()
-        expect(c.durationMs).toBeGreaterThanOrEqual(1500)
-        expect(c.durationMs).toBeLessThanOrEqual(4000)
+        expect(c.durationMs, `${c.id} duration`).toBeGreaterThanOrEqual(1500)
+        expect(c.durationMs, `${c.id} duration`).toBeLessThanOrEqual(6500)
         expect(c.license, `${c.id} license`).toBeTruthy()
         expect(c.author, `${c.id} author`).toBeTruthy()
         expect(c.source, `${c.id} source`).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=/)

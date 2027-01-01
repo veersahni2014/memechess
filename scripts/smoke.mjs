@@ -285,9 +285,14 @@ try {
   check('capture clip is actually playing with sound', videoOk && !!v && !v.paused && v.muted === false && v.currentTime > 0.03 && v.src.includes(capClipId) && v.readyState >= 2, JSON.stringify(v))
   // the piece on the clip square turns transparent while its clip plays (no floating / hopping)
   await page.waitForTimeout(380)
-  const midFade = await page.evaluate(() => ({ d5: window.__memeChess.pieceOpacity.d5, a2: window.__memeChess.pieceOpacity.a2 }))
+  const midFade = await page.evaluate(() => ({
+    d5: window.__memeChess.pieceOpacity.d5,
+    a2: window.__memeChess.pieceOpacity.a2,
+    scale: window.__memeChess.memeScale,
+  }))
   check('piece on the clip square goes transparent while the clip plays', typeof midFade.d5 === 'number' && midFade.d5 < 0.2, JSON.stringify(midFade))
   check('pieces on other squares stay opaque', Math.abs((midFade.a2 ?? 1) - 1) < 0.01, JSON.stringify(midFade))
+  check('meme square pops to 120% of the tile while the clip plays', typeof midFade.scale === 'number' && midFade.scale >= 1.195 && midFade.scale <= 1.2001, `scale=${midFade.scale}`)
   await shot('shots/e2e-05-capture-clip.png')
   // another capture must not be possible by the same player, and the mover cannot move twice
   await clickSquare('d1')
@@ -299,8 +304,9 @@ try {
   check('after the capture clip ends the camera flips to black', s.bottomColor === 'b' && s.pendingBottom === null && s.activeClip === null, `bottom=${s.bottomColor}`)
   check('move number advanced and it is black to move', s.turn === 'b' && s.moveSeq === 3, `seq=${s.moveSeq}`)
   await settleCamera()
-  const afterFade = await page.evaluate(() => window.__memeChess.pieceOpacity.d5)
-  check('piece on the square fades back to opaque after the clip ends', typeof afterFade === 'number' && afterFade >= 0.98, `opacity=${afterFade}`)
+  const afterClipView = await page.evaluate(() => ({ fade: window.__memeChess.pieceOpacity.d5, scale: window.__memeChess.memeScale }))
+  check('piece on the square fades back to opaque after the clip ends', typeof afterClipView.fade === 'number' && afterClipView.fade >= 0.98, `opacity=${afterClipView.fade}`)
+  check('meme screen is removed (scale resets) after the clip ends', afterClipView.scale === null, `scale=${afterClipView.scale}`)
   await page.screenshot({ path: 'shots/e2e-06-after-capture.png' })
 
   // ------------------------------------------------------------------ 2. castling, rook flash, mute toggle during a clip

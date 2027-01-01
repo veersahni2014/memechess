@@ -24,15 +24,15 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # tsc --noEmit + vite build -> dist/
 npm run preview    # serve dist/ on http://localhost:4173
-npm test           # 27 unit tests (vitest)
+npm test           # 28 unit tests (vitest)
 npm run test:e2e   # builds nothing; drives dist/ in real Chrome via scripts/smoke.mjs
 ```
 
-`npm run test:e2e` needs Chrome installed (`C:/Program Files/Google/Chrome/Application/chrome.exe` or set `CHROME_PATH`). It starts `vite preview` itself, plays real games with real mouse clicks / touch taps, and checks clips, sound, rules and layout (74 checks). To run it against a server you already started, set `BASE=http://127.0.0.1:5173`.
+`npm run test:e2e` needs Chrome installed (`C:/Program Files/Google/Chrome/Application/chrome.exe` or set `CHROME_PATH`). It starts `vite preview` itself, plays real games with real mouse clicks / touch taps, and checks clips, sound, rules and layout (76 checks). To run it against a server you already started, set `BASE=http://127.0.0.1:5173`.
 
 `npm run test:e2e:extra` is a second, shorter browser pass for edge flows (cancelling a Stockfish search with **New**, auto-flip off, starting muted then unmuting mid-clip, leaving through **Menu** during a clip — 16 checks). It expects a server to already be running (`npm run dev` → uses `http://127.0.0.1:5173`; set `BASE` to point somewhere else).
 
-What the automated checks cover: manifest + all 50 clip files served; credits screen; menu switches and persistence; selection / deselect / illegal taps; quiet moves (no clip, immediate auto-flip); capture, check, castling, en passant, promotion (picker, cancel, clip), checkmate (skip + automatic modal, Play again, Main menu); real `<video>` playback with sound (unmuted, advancing, correct clip); mute/unmute during a clip; deferred auto-flip; Stockfish thinking state, reply, WASM loading; mobile viewport overflow, touch taps and mobile clip playback; zero page errors / console errors.
+What the automated checks cover: manifest + all 50 clip files served; credits screen; menu switches and persistence; selection / deselect / illegal taps; quiet moves (no clip, immediate auto-flip); capture, check, castling, en passant, promotion (picker, cancel, clip), checkmate (skip + automatic modal, Play again, Main menu); real `<video>` playback with sound (unmuted, advancing, correct clip); the piece on the clip square going transparent and the meme screen popping to 120% while a clip plays, then resetting after; mute/unmute during a clip; deferred auto-flip; Stockfish thinking state, reply, WASM loading; mobile viewport overflow, touch taps and mobile clip playback; zero page errors / console errors.
 
 ## How to play
 
@@ -60,9 +60,10 @@ If a move qualifies for several events, the highest priority wins:
 ### Playback rules
 
 - **Inside the square.** The clip is a flat `VideoTexture` plane inside a dark bezel on the affected tile. It is real 3D geometry, so it stays glued to the square and turns with the board when the camera flips.
+- **20% bigger while it plays.** For as long as a clip (or caption card) is on screen, the whole meme display — bezel, colour rim and video — pops to **120% of the tile** (quick eased grow), so the meme reads clearly on desktop and mobile. It vanishes with the clip.
 - **The piece gets out of the way.** A piece standing on that square fades to ~10% opacity (and stops casting a shadow) for as long as the clip — or falling-back caption card — plays, then fades back in. Nothing floats or hops; the square stays put and the piece stays visible as a faint ghost.
 - **The game never waits for a clip.** Input unlocks as soon as the piece-movement animation finishes (~300 ms). A new big event replaces the clip that is playing. Quiet moves never interrupt a clip. Only promotion selection and the end of the game pause input.
-- **One clip at a time, with audio.** A new clip stops the previous one. Clips are capped at their trimmed length (2.0–2.8 s; checkmate 3.2–3.6 s) and end themselves on the video's `ended` event, with a safety timer behind it.
+- **One clip at a time, with audio.** A new clip stops the previous one. Clips are capped at their trimmed length (2.0–2.8 s; checkmate 3.2–3.6 s) and end themselves on the video's `ended` event, with a safety timer behind it. **Anything longer than 6.5 s is discarded** — see the clip pack below.
 - **Auto-flip in Pass & Play.** The camera swings 180° to the player about to move. If a clip is playing (or about to), the swing waits until the square goes quiet, so the meme plays in a steady, upright frame. The swing pulls the camera back slightly mid-turn so the board never clips the viewport.
 - **Audio unlock.** Video and WebAudio are primed inside the **Start game** click. If a browser still blocks sound for a clip, the clip plays muted and a **"Tap for sound"** chip appears; the next tap enables audio for the rest of the session. A per-clip load failure falls back to a pop-art caption card drawn on the square (`BONK!`, `UH OH`, `GG EZ`, …) — the game never breaks on a missing asset.
 - **Mute** stops both clip audio and the synthesised board sounds and persists in `localStorage`.
@@ -70,6 +71,8 @@ If a move qualifies for several events, the highest priority wins:
 ## The clip pack
 
 25 real meme clips ship in `public/memes/` (50 files, ~9.1 MB total for both formats). Every clip keeps its **original sound** — the actual meme audio, not stock sound effects.
+
+**Length cap: memes longer than 6.5 s are discarded.** The build pipeline refuses to encode or list a clip over 6.5 s, and the game ignores any manifest entry over 6.5 s at runtime (square overrides included). Every clip in the current pack is 2.0–3.6 s, so the whole pack is within the cap.
 
 | Deck | Clips | Titles |
 | --- | ---: | --- |
@@ -121,7 +124,7 @@ Everything is data-driven through `public/memes/manifest.json`; no code changes 
 ```
 
 - Paths are relative to the site base. `mp4` and `webm` are both optional; the browser tries the formats it supports and falls back to the other. If both fail (or a deck is empty), the pop-art caption card is used.
-- `durationMs` should be the real length of the clip. Normal clips are expected to be 1.5–2.5 s; checkmate clips up to ~4 s. A clip with a different length still plays; the safety timer just waits longer.
+- `durationMs` should be the real length of the clip. Clips longer than **6.5 s** (`6500` ms) are discarded and never played; the bundled clips are 2.0–3.6 s. A clip under the cap with a different length still plays; the safety timer just waits longer.
 - Square overrides use clip ids from the same deck.
 - The credits screen reads `title`, `author`, `license`, `source` and `notes` straight from the manifest.
 - If you replace the whole pack and want to regenerate the credits markdown, edit `scripts/memes.spec.mjs` and run the asset pipeline below — or just edit the JSON.

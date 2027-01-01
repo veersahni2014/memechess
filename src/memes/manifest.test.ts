@@ -56,4 +56,22 @@ describe('pickClipFor', () => {
   it('uses the clip caption when it has one', () => {
     expect(pickClipFor(manifest, 'capture', 'd4', undefined, () => 0).caption).toBe('CAPTION cap-1')
   })
+
+  it('discards clips longer than 6.5 seconds (deck and square overrides)', () => {
+    const exact: MemeClip = { ...clip('cap-exact'), durationMs: 6500 }
+    const tooLong: MemeClip = { ...clip('cap-long'), durationMs: 6501 }
+    const m: MemeManifest = {
+      version: 1,
+      decks: { capture: [tooLong, exact] },
+      squareOverrides: { d5: { capture: ['cap-long'] } },
+    }
+    expect(pickClipFor(m, 'capture', 'd4', undefined, () => 0).clip?.id).toBe('cap-exact')
+    // An override that points at a discarded clip is ignored and the deck is used instead.
+    expect(pickClipFor(m, 'capture', 'd5', undefined, () => 0).clip?.id).toBe('cap-exact')
+
+    const onlyLong: MemeManifest = { version: 1, decks: { capture: [tooLong] }, squareOverrides: {} }
+    const pick = pickClipFor(onlyLong, 'capture', 'd4', undefined, () => 0)
+    expect(pick.clip).toBeNull()
+    expect(DECK_CAPTIONS.capture).toContain(pick.caption)
+  })
 })

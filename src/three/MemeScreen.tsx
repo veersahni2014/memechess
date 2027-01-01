@@ -1,10 +1,16 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import * as THREE from 'three'
+import { useFrame } from '@react-three/fiber'
 import { useGame } from '../game/store'
+import { bridge } from '../game/testBridge'
 import { audioState } from '../audio/unlock'
 import { getCaptionTexture } from '../memes/captionTexture'
 import { DECK_COLORS } from '../memes/manifest'
 import { getSources, getVideo, getVideoTexture, invalidatePrime } from '../memes/videoPool'
 import { squareToPosition } from './coords'
+
+/** While a clip plays, the screen on the square is drawn 20% larger than the tile. */
+export const MEME_SCALE = 1.2
 
 /**
  * The square-sized "meme screen": a flat video plane sitting just above the
@@ -132,6 +138,21 @@ export function MemeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [muted])
 
+  // Pop to 120% of the tile while a clip plays (eased) so the meme reads clearly.
+  const groupRef = useRef<THREE.Group>(null)
+  useFrame((_, delta) => {
+    const g = groupRef.current
+    if (!g) {
+      bridge.memeScale = null
+      return
+    }
+    const k = 1 - Math.exp(-Math.min(delta, 0.1) * 18)
+    const next = g.scale.x + (MEME_SCALE - g.scale.x) * k
+    const s = Math.abs(MEME_SCALE - next) < 0.002 ? MEME_SCALE : next
+    g.scale.setScalar(s)
+    bridge.memeScale = s
+  })
+
   if (!active) return null
 
   const { x, z } = squareToPosition(active.square)
@@ -140,7 +161,7 @@ export function MemeScreen() {
   const texture = showVideo ? getVideoTexture() : null
 
   return (
-    <group position={[x, 0.081, z]} rotation={[0, rotY, 0]}>
+    <group ref={groupRef} position={[x, 0.081, z]} rotation={[0, rotY, 0]}>
       {/* Bezel */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
         <planeGeometry args={[0.995, 0.995]} />

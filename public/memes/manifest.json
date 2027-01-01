@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-01T13:41:00.590Z",
-  "notes": "Real meme videos with their original sound, cut from YouTube uploads (linked per clip). Bundled for personal, local use only — copyright remains with the original creators. Each clip keeps its original sound (loudness-normalised), is centre-cropped to 1:1 at 512×512 / 25 fps, and is encoded as MP4 (H.264/AAC) + WebM (VP9/Opus). Square overrides are optional.",
+  "generatedAt": "2027-01-01T13:47:33.477Z",
+  "notes": "Real meme videos with their original sound, cut from YouTube uploads (linked per clip). Bundled for personal, local use only — copyright remains with the original creators. Each clip keeps its original sound (loudness-normalised), is centre-cropped to 1:1 at 512×512 / 25 fps, and is encoded as MP4 (H.264/AAC) + WebM (VP9/Opus). Clips longer than 6.5 s are discarded. Square overrides are optional.",
   "decks": {
     "capture": [
       {
