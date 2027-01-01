@@ -1,0 +1,308 @@
+{
+  "version": 1,
+  "generatedAt": "2027-01-01T12:45:52.656Z",
+  "notes": "Openly licensed / free-license clip pack. Footage and sound effects are from Mixkit (free licenses, commercial use allowed, attribution recorded here as a courtesy). Each clip is an original edit: centre-cropped to 1:1, trimmed to 2.4s (checkmate 3.4-3.6s), loudness-normalised, and muxed with a sound effect because the stock footage is silent. Square overrides are optional.",
+  "decks": {
+    "capture": [
+      {
+        "id": "cap-cat-glasses",
+        "title": "Cat with sunglasses turns to camera",
+        "mp4": "memes/capture/cap-cat-glasses.mp4",
+        "webm": "memes/capture/cap-cat-glasses.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "DEAL WITH IT",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/cute-gray-cat-with-dark-glasses-turning-his-face-to-49058/",
+        "notes": "Footage: Mixkit clip 49058. Silent stock clip paired with Mixkit sound effects 2882 (Cartoon laugh voice) + 2364 (Hard pop click)."
+      },
+      {
+        "id": "cap-baby-laugh",
+        "title": "Baby boy laughing",
+        "mp4": "memes/capture/cap-baby-laugh.mp4",
+        "webm": "memes/capture/cap-baby-laugh.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "HEHEHE",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/baby-boy-laughing-7746/",
+        "notes": "Footage: Mixkit clip 7746. Silent stock clip paired with Mixkit sound effect 424 (Crowd laugh)."
+      },
+      {
+        "id": "cap-kitten-scrap",
+        "title": "Kittens fighting in a field",
+        "mp4": "memes/capture/cap-kitten-scrap.mp4",
+        "webm": "memes/capture/cap-kitten-scrap.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "SCRAP!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/kittens-fighting-in-a-field-26383/",
+        "notes": "Footage: Mixkit clip 26383. Silent stock clip paired with Mixkit sound effects 2047 (Martial arts fast punch) + 2894 (Boing hit sound)."
+      },
+      {
+        "id": "cap-gamer-rage",
+        "title": "Frustrated gamer yelling at the screen",
+        "mp4": "memes/capture/cap-gamer-rage.mp4",
+        "webm": "memes/capture/cap-gamer-rage.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "NO WAY!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/frustrated-gamer-yelling-at-the-screen-in-the-dark-45735/",
+        "notes": "Footage: Mixkit clip 45735. Silent stock clip paired with Mixkit sound effect 1770 (Donkey scream)."
+      },
+      {
+        "id": "cap-smoke-pow",
+        "title": "Happy girl jumping with a smoke flare",
+        "mp4": "memes/capture/cap-smoke-pow.mp4",
+        "webm": "memes/capture/cap-smoke-pow.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "POW!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/happy-girl-jumping-with-a-smoke-flare-4585/",
+        "notes": "Footage: Mixkit clip 4585. Silent stock clip paired with Mixkit sound effects 2364 (Hard pop click) + 2895 (Metallic boing hit)."
+      },
+      {
+        "id": "cap-engineer-grimace",
+        "title": "Grimacing IT engineer in the server room",
+        "mp4": "memes/capture/cap-engineer-grimace.mp4",
+        "webm": "memes/capture/cap-engineer-grimace.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "YIKES",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/grimacing-it-engineer-in-the-server-room-23496/",
+        "notes": "Footage: Mixkit clip 23496. Silent stock clip paired with Mixkit sound effect 946 (Wrong answer fail notification)."
+      }
+    ],
+    "check": [
+      {
+        "id": "check-hands-on-head",
+        "title": "Surprised man with hands on head",
+        "mp4": "memes/check/check-hands-on-head.mp4",
+        "webm": "memes/check/check-hands-on-head.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "UH OH",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/surprised-man-with-hands-on-head-4508/",
+        "notes": "Footage: Mixkit clip 4508. Silent stock clip paired with Mixkit sound effect 744 (Trombone disappoint)."
+      },
+      {
+        "id": "check-scream-animation",
+        "title": "Animated screaming man with spiral glasses",
+        "mp4": "memes/check/check-scream-animation.mp4",
+        "webm": "memes/check/check-scream-animation.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "AHHH!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/dynamic-animation-of-the-head-of-a-screaming-man-32645/",
+        "notes": "Footage: Mixkit clip 32645. Silent stock clip paired with Mixkit sound effect 391 (Falling male scream)."
+      },
+      {
+        "id": "check-shocked-woman",
+        "title": "Shocked woman in a park",
+        "mp4": "memes/check/check-shocked-woman.mp4",
+        "webm": "memes/check/check-shocked-woman.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "RUN!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/shocked-woman-in-a-park-46376/",
+        "notes": "Footage: Mixkit clip 46376. Silent stock clip paired with Mixkit sound effect 1010 (Cartoon panic squeak)."
+      }
+    ],
+    "castle": [
+      {
+        "id": "castle-puppies-swap",
+        "title": "Two puppies side by side",
+        "mp4": "memes/castle/castle-puppies-swap.mp4",
+        "webm": "memes/castle/castle-puppies-swap.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "SWAP!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/two-puppies-side-by-side-1210/",
+        "notes": "Footage: Mixkit clip 1210. Silent stock clip paired with Mixkit sound effects 1490 (Fast whoosh transition) + 2357 (Bubble pop up alert notification)."
+      },
+      {
+        "id": "castle-breakdance",
+        "title": "Man breakdancing",
+        "mp4": "memes/castle/castle-breakdance.mp4",
+        "webm": "memes/castle/castle-breakdance.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "SPIN CYCLE",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/man-breakdancing-452/",
+        "notes": "Footage: Mixkit clip 452. Silent stock clip paired with Mixkit sound effects 2364 (Hard pop click) + 1490 (Fast whoosh transition)."
+      }
+    ],
+    "enPassant": [
+      {
+        "id": "ep-kitten-hiding",
+        "title": "Kitten hiding outside",
+        "mp4": "memes/enPassant/ep-kitten-hiding.mp4",
+        "webm": "memes/enPassant/ep-kitten-hiding.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "SNEAK!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/kitten-hiding-outside-26381/",
+        "notes": "Footage: Mixkit clip 26381. Silent stock clip paired with Mixkit sound effects 2357 (Bubble pop up alert notification) + 1010 (Cartoon panic squeak)."
+      },
+      {
+        "id": "ep-sneaky-whisper",
+        "title": "Whispering a funny secret",
+        "mp4": "memes/enPassant/ep-sneaky-whisper.mp4",
+        "webm": "memes/enPassant/ep-sneaky-whisper.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "PSST… SNEAK!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/whispering-a-funny-secret-20831/",
+        "notes": "Footage: Mixkit clip 20831. Silent stock clip paired with Mixkit sound effects 1490 (Fast whoosh transition) + 2882 (Cartoon laugh voice)."
+      }
+    ],
+    "promotion": [
+      {
+        "id": "promo-fist-pump",
+        "title": "Entrepreneur celebrating with a fist pump",
+        "mp4": "memes/promotion/promo-fist-pump.mp4",
+        "webm": "memes/promotion/promo-fist-pump.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "GLOW UP!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/entrepreneur-who-wears-a-suit-celebrating-33031/",
+        "notes": "Footage: Mixkit clip 33031. Silent stock clip paired with Mixkit sound effect 2059 (Game level completed)."
+      },
+      {
+        "id": "promo-champagne",
+        "title": "Champagne bottle popping the cork",
+        "mp4": "memes/promotion/promo-champagne.mp4",
+        "webm": "memes/promotion/promo-champagne.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "LEVEL UP!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/close-up-shot-of-a-champagne-bottle-popping-the-cork-51549/",
+        "notes": "Footage: Mixkit clip 51549. Silent stock clip paired with Mixkit sound effects 2358 (Long pop) + 531 (Birthday crowd party cheer)."
+      },
+      {
+        "id": "promo-smoke-star",
+        "title": "Happy girl with smoke flare spinning",
+        "mp4": "memes/promotion/promo-smoke-star.mp4",
+        "webm": "memes/promotion/promo-smoke-star.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "POWER UP!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/happy-girl-jumping-with-a-smoke-flare-4585/",
+        "notes": "Footage: Mixkit clip 4585. Silent stock clip paired with Mixkit sound effect 2350 (Magic sparkle whoosh)."
+      }
+    ],
+    "checkmate": [
+      {
+        "id": "mate-knockout",
+        "title": "Boxer knocked out in the ring",
+        "mp4": "memes/checkmate/mate-knockout.mp4",
+        "webm": "memes/checkmate/mate-knockout.webm",
+        "durationMs": 3600,
+        "volume": 0.85,
+        "caption": "KNOCKOUT!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/knocked-out-boxer-falls-into-the-ring-23926/",
+        "notes": "Footage: Mixkit clip 23926. Silent stock clip paired with Mixkit sound effects 2047 (Martial arts fast punch) + 470 (Retro arcade game over) + 462 (Huge crowd cheering victory)."
+      },
+      {
+        "id": "mate-laughing-man",
+        "title": "Man laughing out loud at his phone",
+        "mp4": "memes/checkmate/mate-laughing-man.mp4",
+        "webm": "memes/checkmate/mate-laughing-man.webm",
+        "durationMs": 3200,
+        "volume": 0.85,
+        "caption": "GG EZ",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/man-laughing-out-loud-at-his-cell-phone-8741/",
+        "notes": "Footage: Mixkit clip 8741. Silent stock clip paired with Mixkit sound effects 424 (Crowd laugh) + 2358 (Long pop)."
+      },
+      {
+        "id": "mate-screaming-knees",
+        "title": "Man screaming desperately on his knees",
+        "mp4": "memes/checkmate/mate-screaming-knees.mp4",
+        "webm": "memes/checkmate/mate-screaming-knees.webm",
+        "durationMs": 3400,
+        "volume": 0.85,
+        "caption": "NOOOO!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/man-screaming-desperately-42242/",
+        "notes": "Footage: Mixkit clip 42242. Silent stock clip paired with Mixkit sound effects 392 (Male falling scream) + 472 (Slow sad trombone fail)."
+      },
+      {
+        "id": "mate-victory-toast",
+        "title": "Friends sharing a toast at a party",
+        "mp4": "memes/checkmate/mate-victory-toast.mp4",
+        "webm": "memes/checkmate/mate-victory-toast.webm",
+        "durationMs": 3400,
+        "volume": 0.85,
+        "caption": "CHEERS!",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/close-up-of-a-group-of-friends-sharing-a-toast-48636/",
+        "notes": "Footage: Mixkit clip 48636. Silent stock clip paired with Mixkit sound effect 462 (Huge crowd cheering victory)."
+      }
+    ],
+    "result": [
+      {
+        "id": "draw-trombone-puppy",
+        "title": "Puppy eating grass in the park",
+        "mp4": "memes/result/draw-trombone-puppy.mp4",
+        "webm": "memes/result/draw-trombone-puppy.webm",
+        "durationMs": 1600,
+        "volume": 0.85,
+        "caption": "OK THEN",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/puppy-dog-eating-grass-in-the-park-48988/",
+        "notes": "Footage: Mixkit clip 48988. Silent stock clip paired with Mixkit sound effect 472 (Slow sad trombone fail)."
+      },
+      {
+        "id": "draw-sleepy-kittens",
+        "title": "Little cats on an armchair",
+        "mp4": "memes/result/draw-sleepy-kittens.mp4",
+        "webm": "memes/result/draw-sleepy-kittens.webm",
+        "durationMs": 2400,
+        "volume": 0.85,
+        "caption": "A TIE",
+        "license": "Mixkit Stock Video Free License / Mixkit Sound Effects Free License",
+        "author": "Mixkit (mixkit.co)",
+        "source": "https://mixkit.co/free-stock-video/little-cats-lying-on-an-armchair-32471/",
+        "notes": "Footage: Mixkit clip 32471. Silent stock clip paired with Mixkit sound effect 2024 (Losing piano)."
+      }
+    ]
+  },
+  "squareOverrides": {}
+}
