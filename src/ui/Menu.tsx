@@ -4,6 +4,7 @@ import { DIFFICULTY, DIFFICULTY_ORDER } from '../game/engine'
 import type { Color, Difficulty, GameMode } from '../game/types'
 import { unlockAudio } from '../audio/unlock'
 import * as sfx from '../audio/sfx'
+import { BySamar } from './BySamar'
 import { CreditsModal } from './CreditsModal'
 
 const MODES: { id: GameMode; name: string; desc: string }[] = [
@@ -64,6 +65,7 @@ export function Menu() {
         <header className="hero">
           <div className="hero-copy">
             <div className="hero-kicker">Wooden board · Ruthless engine · Questionable reactions</div>
+            <BySamar className="by-samar--hero" />
             <h1 className="logo">
               <span>Meme</span>
               <span className="logo-accent">Chess</span>
@@ -202,7 +204,6 @@ export function Menu() {
             Big moments only: captures, checks, castling, en passant, promotion, checkmate and draws. Quiet moves stay quiet.
           </span>
         </footer>
-        <p className="credit-by menu-by">Made by SAMAR SAHNI</p>
       </div>
 
       {creditsOpen && <CreditsModal onClose={() => setCreditsOpen(false)} />}

@@ -3,6 +3,7 @@ import { DIFFICULTY } from '../game/engine'
 import type { Color } from '../game/types'
 import { unlockAudio } from '../audio/unlock'
 import * as sfx from '../audio/sfx'
+import { BySamar } from './BySamar'
 import { GameOverModal } from './GameOverModal'
 import { PromotionPicker } from './PromotionPicker'
 
@@ -155,6 +156,7 @@ export function GameShell() {
 
       <footer className="hud-foot">
         <span className="hint">Tap a piece, then tap a highlighted square.</span>
+        <BySamar className="by-samar--hud" />
       </footer>
 
       <PromotionPicker />

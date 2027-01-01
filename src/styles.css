@@ -865,9 +865,10 @@ code {
 
 .hud-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: flex-end;
-  gap: 10px;
+  gap: 6px 10px;
 }
 
 .hint {
@@ -1292,10 +1293,151 @@ code {
   color: var(--ink-soft);
 }
 
-.menu-by {
-  margin: 6px 4px 0;
-  color: #c9b394;
-  font-size: 11.5px;
+/* Creator byline: "by SAMAR SAHNI" — gradient shine on the name, twinkling stars, gentle bob */
+.by-samar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  width: fit-content;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform-origin: left center;
+}
+
+.by-samar-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+}
+
+.by-samar-by {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--cream);
+  opacity: 0.92;
+}
+
+.by-samar-name {
+  color: var(--yellow);
+  letter-spacing: 0.07em;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .by-samar-name {
+    background-image: linear-gradient(100deg, #ffd23f 0%, #fff8ea 22%, #ff7ab8 42%, #04d9ff 58%, #fff8ea 78%, #ffd23f 100%);
+    background-size: 230% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: by-shine 3.2s linear infinite;
+  }
+}
+
+.by-samar-star {
+  display: inline-block;
+  color: var(--pink);
+  font-size: 0.8em;
+  animation: by-twinkle 1.6s ease-in-out infinite;
+}
+
+.by-samar-star:last-child {
+  color: var(--yellow);
+  animation-delay: 0.8s;
+}
+
+/* Hero lockup: badge sits directly above the MEME CHESS wordmark */
+.by-samar--hero {
+  margin: -2px 0 10px;
+  padding: 8px 18px 7px 15px;
+  font-size: clamp(14px, 1.7vw, 18px);
+  background: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 99px;
+  box-shadow:
+    4px 4px 0 var(--pink),
+    inset 0 0 0 2px rgba(255, 248, 234, 0.13);
+  animation:
+    by-in 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both,
+    by-bob 3.4s 0.6s ease-in-out infinite;
+}
+
+/* Play-screen watermark: small glass pill next to the bottom hint */
+.by-samar--hud {
+  gap: 5px;
+  padding: 5px 11px 4px 9px;
+  font-size: 11px;
+  color: var(--cream);
+  background: rgba(23, 17, 13, 0.68);
+  border: 1.5px solid rgba(255, 248, 234, 0.2);
+  backdrop-filter: blur(4px);
+  animation: by-bob-sm 3.6s ease-in-out infinite;
+}
+
+.by-samar--hud .by-samar-star {
+  font-size: 9px;
+}
+
+.by-samar--hud .by-samar-by {
+  color: #f4e6cf;
+}
+
+@keyframes by-shine {
+  from {
+    background-position: 230% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+
+@keyframes by-twinkle {
+  0%,
+  100% {
+    transform: scale(0.75) rotate(0deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.2) rotate(90deg);
+    opacity: 1;
+  }
+}
+
+@keyframes by-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) rotate(-4deg) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(-1.5deg) scale(1);
+  }
+}
+
+@keyframes by-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(-1.5deg);
+  }
+}
+
+@keyframes by-bob-sm {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
 }
 
 /* ==========================================================================
@@ -1416,7 +1558,16 @@ code {
   .sound-chip,
   .modal-card,
   .modal-backdrop,
-  .thinking-dots i {
+  .thinking-dots i,
+  .by-samar,
+  .by-samar-name,
+  .by-samar-star {
     animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .by-samar--hero {
+    transform: rotate(-1.5deg);
   }
 }

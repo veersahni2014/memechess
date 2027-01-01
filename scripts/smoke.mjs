@@ -175,6 +175,29 @@ try {
   await page.waitForTimeout(400)
   await page.screenshot({ path: 'shots/e2e-01-menu.png' })
 
+  // creator byline sits above the wordmark on the menu
+  const heroBy = page.locator('.hero .by-samar').first()
+  const heroByInfo = (await heroBy.count())
+    ? await heroBy.evaluate((el) => {
+        const logo = document.querySelector('.hero .logo')?.getBoundingClientRect()
+        const r = el.getBoundingClientRect()
+        const name = el.querySelector('.by-samar-name')
+        const cs = name ? getComputedStyle(name) : null
+        return {
+          text: el.innerText.replace(/\s+/g, ' ').trim(),
+          aboveLogo: !!logo && r.bottom <= logo.top + 2,
+          visible: r.width > 0 && r.height > 0,
+          shine: !!cs && /by-shine/.test(cs.animationName) && cs.webkitBackgroundClip === 'text',
+          bob: /by-bob/.test(getComputedStyle(el).animationName),
+        }
+      })
+    : null
+  check(
+    'menu shows an animated "by SAMAR SAHNI" byline right above the MEME CHESS logo',
+    !!heroByInfo && heroByInfo.visible && heroByInfo.aboveLogo && /by\s+SAMAR SAHNI/i.test(heroByInfo.text) && heroByInfo.shine && heroByInfo.bob,
+    JSON.stringify(heroByInfo),
+  )
+
   // clip files referenced by the manifest must exist
   const manifest = await (await fetch(`${BASE}/memes/manifest.json`)).json()
   const files = Object.values(manifest.decks).flatMap((list) => list.flatMap((c) => [c.mp4, c.webm]))
@@ -227,6 +250,23 @@ try {
   check('PvP game starts with the full manifest', s.screen === 'game' && s.mode === 'pvp' && !!s.manifestCounts && s.manifestCounts.capture === 7, JSON.stringify(s.manifestCounts))
   check('initial state: white to move, white at bottom, 32 pieces', s.turn === 'w' && s.bottomColor === 'w' && s.board.length === 32)
   await page.screenshot({ path: 'shots/e2e-03-pvp-start.png' })
+  const hudBy = page.locator('.hud .by-samar').first()
+  const hudByInfo = (await hudBy.count())
+    ? await hudBy.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        const cs = getComputedStyle(el)
+        return {
+          text: el.innerText.replace(/\s+/g, ' ').trim(),
+          visible: r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= window.innerWidth,
+          animated: /by-bob-sm/.test(cs.animationName),
+        }
+      })
+    : null
+  check(
+    'play screen shows an animated "by SAMAR SAHNI" watermark',
+    !!hudByInfo && hudByInfo.visible && hudByInfo.animated && /by\s+SAMAR SAHNI/i.test(hudByInfo.text),
+    JSON.stringify(hudByInfo),
+  )
 
   // selecting shows legal targets and no clip
   await clickSquare('e2')
@@ -640,11 +680,27 @@ try {
     const bar = document.querySelector('.hud-row')?.getBoundingClientRect()
     const status = document.querySelector('.status')?.getBoundingClientRect()
     const skip = document.querySelector('.btn-skip')?.getBoundingClientRect()
+    const foot = document.querySelector('.hud-foot')?.getBoundingClientRect()
+    const by = document.querySelector('.hud-foot .by-samar')?.getBoundingClientRect()
     const w = window.innerWidth
+    const h = window.innerHeight
     const inside = (r) => !r || (r.left >= -1 && r.right <= w + 1)
-    return { bar: inside(bar), status: inside(status), skip: inside(skip), scrollW: document.documentElement.scrollWidth, w }
+    const insideY = (r) => !r || (r.top >= -1 && r.bottom <= h + 1)
+    return {
+      bar: inside(bar),
+      status: inside(status),
+      skip: inside(skip),
+      foot: inside(foot) && insideY(foot),
+      by: inside(by) && insideY(by),
+      scrollW: document.documentElement.scrollWidth,
+      w,
+    }
   })
-  check('mobile HUD stays inside the viewport', hudOverflow.bar && hudOverflow.status && hudOverflow.skip && hudOverflow.scrollW <= hudOverflow.w + 1, JSON.stringify(hudOverflow))
+  check(
+    'mobile HUD stays inside the viewport (incl. footer + byline)',
+    hudOverflow.bar && hudOverflow.status && hudOverflow.skip && hudOverflow.foot && hudOverflow.by && hudOverflow.scrollW <= hudOverflow.w + 1,
+    JSON.stringify(hudOverflow),
+  )
   check('mobile page produced no runtime errors', mobileErrors.length === 0, mobileErrors.join(' | '))
   await mobile.close()
 
